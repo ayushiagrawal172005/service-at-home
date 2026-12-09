@@ -1,0 +1,58 @@
+"""The `sah` command."""
+
+from dataclasses import dataclass
+
+import typer
+
+from cli.api_client import ApiClient, ApiError
+from cli.output import console, print_error, print_success, print_warning
+from cli.session_store import SessionStore
+
+app = typer.Typer(
+    help="Service at Home — book trusted professionals from your terminal.",
+    no_args_is_help=True,
+)
+
+
+@dataclass
+class CliContext:
+    store: SessionStore
+    api: ApiClient
+
+
+@app.callback()
+def connect(ctx: typer.Context) -> None:
+    # Tests pass their own CliContext through `obj`; normal runs build the real one.
+    if ctx.obj is None:
+        store = SessionStore.default()
+        ctx.obj = CliContext(store=store, api=ApiClient(store.api_url))
+
+
+@app.command()
+def status(ctx: typer.Context) -> None:
+    """Check that the server is running and healthy."""
+    report = ctx.obj.api.get("/api/health")
+    if report["status"] == "ok":
+        print_success(f"Server is running at {ctx.obj.store.api_url}")
+    else:
+        print_warning(f"Server is running, but the database is {report['database']}")
+
+
+@app.command()
+def config(
+    ctx: typer.Context,
+    api_url: str | None = typer.Option(None, "--api-url", help="Server address to use."),
+) -> None:
+    """Show or change CLI settings."""
+    if api_url:
+        ctx.obj.store.save_api_url(api_url)
+        print_success("Settings saved")
+    console.print(f"Server address: [bold]{ctx.obj.store.api_url}[/bold]")
+
+
+def main() -> None:
+    try:
+        app()
+    except ApiError as error:
+        print_error(str(error))
+        raise SystemExit(1) from error
