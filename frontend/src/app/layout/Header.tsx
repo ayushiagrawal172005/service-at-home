@@ -3,6 +3,7 @@ import { Logo } from "../../components/Logo";
 import { UserMenu } from "../../features/auth/UserMenu";
 
 const NAV_LINKS = [
+  { href: "/#services", label: "Services" },
   { href: "/#how-it-works", label: "How it works" },
   { href: "/#for-professionals", label: "For professionals" },
 ];

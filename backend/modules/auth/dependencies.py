@@ -84,3 +84,12 @@ def _cookie_token(request: Request) -> str:
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+def get_current_admin(user: CurrentUser) -> User:
+    if not user.is_admin:
+        raise PermissionDeniedError("Only administrators can do this.")
+    return user
+
+
+CurrentAdmin = Annotated[User, Depends(get_current_admin)]

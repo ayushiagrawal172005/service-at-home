@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import typer
 
 from cli.api_client import ApiClient, ApiError
-from cli.commands import auth, profile
+from cli.commands import admin, auth, catalog, profile
 from cli.output import console, print_error, print_success, print_warning
 from cli.session_store import SessionStore
 
@@ -18,6 +18,8 @@ for account_command in (auth.signup, auth.login, auth.logout, auth.whoami, auth.
     app.command()(account_command)
 app.add_typer(profile.profile_app, name="profile")
 app.add_typer(profile.address_app, name="address")
+app.command()(catalog.categories)
+app.add_typer(admin.admin_app, name="admin")
 
 
 @dataclass

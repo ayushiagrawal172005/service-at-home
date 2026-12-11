@@ -27,16 +27,16 @@ class ApiClient:
     def get(self, path: str) -> Any:
         return self._send("GET", path)
 
-    def post(self, path: str, body: dict[str, str] | None = None) -> Any:
+    def post(self, path: str, body: dict[str, Any] | None = None) -> Any:
         return self._send("POST", path, body)
 
-    def put(self, path: str, body: dict[str, str]) -> Any:
+    def put(self, path: str, body: dict[str, Any]) -> Any:
         return self._send("PUT", path, body)
 
     def delete(self, path: str) -> None:
         self._send("DELETE", path)
 
-    def _send(self, method: str, path: str, body: dict[str, str] | None = None) -> Any:
+    def _send(self, method: str, path: str, body: dict[str, Any] | None = None) -> Any:
         try:
             response = self._http.request(method, path, json=body)
         except httpx.ConnectError as error:

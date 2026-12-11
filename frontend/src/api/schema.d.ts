@@ -196,6 +196,87 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/categories": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Categories
+     * @description The catalogue customers browse.
+     */
+    get: operations["list_categories_api_categories_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/categories/{slug}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Category */
+    get: operations["read_category_api_categories__slug__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/categories": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List All Categories
+     * @description Every category, including disabled ones.
+     */
+    get: operations["list_all_categories_api_admin_categories_get"];
+    put?: never;
+    /**
+     * Create Category
+     * @description Add a category, or a subcategory when `parent_id` is given.
+     */
+    post: operations["create_category_api_admin_categories_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/categories/{category_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Update Category
+     * @description Rename, reorder, enable or disable a category, or set its commission.
+     */
+    put: operations["update_category_api_admin_categories__category_id__put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -246,6 +327,57 @@ export interface components {
       /** Pincode */
       pincode: string;
     };
+    /**
+     * AdminCategoryView
+     * @description What admins see: every category, with its settings.
+     */
+    AdminCategoryView: {
+      /** Id */
+      id: number;
+      /** Name */
+      name: string;
+      /** Slug */
+      slug: string;
+      /** Description */
+      description: string;
+      /** Is Active */
+      is_active: boolean;
+      /** Sort Order */
+      sort_order: number;
+      /** Commission Bps */
+      commission_bps: number | null;
+      /** Subcategories */
+      subcategories: components["schemas"]["AdminCategoryView"][];
+    };
+    /** CategoryUpdate */
+    CategoryUpdate: {
+      /** Name */
+      name: string;
+      /** Description */
+      description: string;
+      /** Sort Order */
+      sort_order: number;
+      /** Is Active */
+      is_active: boolean;
+      /** Commission Bps */
+      commission_bps: number | null;
+    };
+    /**
+     * CategoryView
+     * @description What customers see: active categories only.
+     */
+    CategoryView: {
+      /** Id */
+      id: number;
+      /** Name */
+      name: string;
+      /** Slug */
+      slug: string;
+      /** Description */
+      description: string;
+      /** Subcategories */
+      subcategories: components["schemas"]["CategoryView"][];
+    };
     /** ChangePasswordRequest */
     ChangePasswordRequest: {
       /** Current Password */
@@ -277,6 +409,20 @@ export interface components {
       identifier: string;
       /** Password */
       password: string;
+    };
+    /** NewCategory */
+    NewCategory: {
+      /** Name */
+      name: string;
+      /**
+       * Description
+       * @default
+       */
+      description: string;
+      /** Parent Id */
+      parent_id?: number | null;
+      /** Commission Bps */
+      commission_bps?: number | null;
     };
     /** ProfileUpdate */
     ProfileUpdate: {
@@ -631,6 +777,145 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_categories_api_categories_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CategoryView"][];
+        };
+      };
+    };
+  };
+  read_category_api_categories__slug__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CategoryView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_all_categories_api_admin_categories_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminCategoryView"][];
+        };
+      };
+    };
+  };
+  create_category_api_admin_categories_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NewCategory"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminCategoryView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_category_api_admin_categories__category_id__put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        category_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CategoryUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminCategoryView"];
+        };
       };
       /** @description Validation Error */
       422: {

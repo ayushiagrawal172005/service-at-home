@@ -9,6 +9,9 @@ from backend.core.errors import DomainError
 from backend.core.security import PasswordHasher, TokenService
 from backend.modules.auth.rate_limiter import LoginRateLimiter
 from backend.modules.auth.service import AuthService
+from backend.modules.categories.repository import CategoryRepository
+from backend.modules.categories.seed_data import load_catalogue
+from backend.modules.categories.service import CategoryService
 from backend.modules.users.domain import AccountDetails, NewPassword
 from backend.modules.users.repository import UserRepository
 
@@ -30,6 +33,18 @@ def migrate() -> None:
     """Create the database tables, or update them to the latest version."""
     Database(Settings.from_environment().database_url).migrate()
     typer.secho("✔ Database is up to date", fg="green")
+
+
+@app.command("seed-categories")
+def seed_categories() -> None:
+    """Load the starting service categories into an empty catalogue."""
+    database = Database(Settings.from_environment().database_url)
+    with database.transaction() as session:
+        loaded = load_catalogue(CategoryService(CategoryRepository(session)))
+    if loaded:
+        typer.secho("✔ Service categories loaded", fg="green")
+    else:
+        typer.secho("! Categories already exist, so nothing was loaded", fg="yellow")
 
 
 @app.command("create-admin")

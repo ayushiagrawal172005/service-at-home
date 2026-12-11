@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from backend.core.errors import InvalidInputError, NotFoundError
+from backend.core.text import clean_text
 
 EMAIL_PATTERN = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
 MOBILE_PATTERN = re.compile(r"[6-9]\d{9}")
@@ -68,15 +69,6 @@ def parse_login_id(raw: str) -> LoginId:
         raise InvalidInputError(
             "Enter your email address or 10-digit mobile number.", field="identifier"
         ) from error
-
-
-def clean_text(raw: str, field: str, max_length: int, min_length: int = 2) -> str:
-    text = " ".join(raw.split())
-    if not min_length <= len(text) <= max_length:
-        raise InvalidInputError(
-            f"Enter between {min_length} and {max_length} characters.", field=field
-        )
-    return text
 
 
 class PinCode:

@@ -1,4 +1,5 @@
 import {
+  ArrowRight,
   BadgeIndianRupee,
   Briefcase,
   CalendarCheck,
@@ -11,6 +12,9 @@ import {
   ShieldCheck,
   type LucideIcon,
 } from "lucide-react";
+import { Link } from "react-router";
+import { categoryLook } from "../catalog/categoryLook";
+import { useCategories, type Category } from "../catalog/hooks";
 
 interface Feature {
   icon: LucideIcon;
@@ -71,6 +75,7 @@ export function HomePage() {
   return (
     <>
       <Hero />
+      <ServiceCategories />
       <HowItWorks />
       <BookingDurations />
       <ProviderInvite />
@@ -157,6 +162,57 @@ function ExampleBooking() {
         Example booking
       </figcaption>
     </figure>
+  );
+}
+
+function ServiceCategories() {
+  const { data: categories } = useCategories();
+  if (!categories?.length) return null;
+  return (
+    <section id="services" className="scroll-mt-16 bg-slate-50">
+      <div className="mx-auto max-w-6xl px-6 py-20">
+        <SectionHeading
+          eyebrow="Services"
+          title="What do you need help with?"
+          description="Choose a category to see the services in it."
+        />
+        <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {categories.map((category) => (
+            <CategoryCard key={category.id} category={category} />
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function CategoryCard({ category }: { category: Category }) {
+  const { Icon, tint } = categoryLook(category.slug);
+  const count = category.subcategories.length;
+  return (
+    <li>
+      <Link
+        to={`/categories/${category.slug}`}
+        className="group flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+      >
+        <span
+          className={`flex size-11 items-center justify-center rounded-xl ${tint}`}
+        >
+          <Icon className="size-5" aria-hidden />
+        </span>
+        <h3 className="mt-4 font-semibold text-slate-900">{category.name}</h3>
+        <p className="mt-1 flex-1 text-sm leading-relaxed text-slate-600">
+          {category.description}
+        </p>
+        <p className="mt-4 flex items-center gap-1 text-sm font-medium text-brand-600">
+          {count} {count === 1 ? "service" : "services"}
+          <ArrowRight
+            className="size-4 transition-transform group-hover:translate-x-0.5"
+            aria-hidden
+          />
+        </p>
+      </Link>
+    </li>
   );
 }
 

@@ -9,6 +9,8 @@ from typer.testing import CliRunner, Result
 
 from backend.core.config import Settings
 from backend.main import create_app
+from backend.modules.users.domain import Email
+from backend.modules.users.repository import UserRepository
 from cli.api_client import ApiClient
 from cli.main import CliContext
 from cli.main import app as cli_app
@@ -55,6 +57,18 @@ def sah(client: TestClient, store: SessionStore) -> RunCli:
         return CliRunner().invoke(cli_app, list(args), obj=context, input=answers)
 
     return run
+
+
+@pytest.fixture
+def admin_headers(client: TestClient) -> dict[str, str]:
+    """Bearer headers for an administrator account."""
+    sign_up(client, email="admin@example.com", phone="9000000001")
+    with client.app.state.database.transaction() as session:  # type: ignore[attr-defined]
+        admin = UserRepository(session).find_by_login(Email("admin@example.com"))
+        assert admin is not None
+        admin.grant_admin()
+    client.cookies.clear()
+    return as_bearer(bearer_token(client, "admin@example.com", "StrongPass1"))
 
 
 def sign_up(client: TestClient, **changes: str) -> httpx.Response:

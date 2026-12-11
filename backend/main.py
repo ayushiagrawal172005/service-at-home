@@ -20,6 +20,7 @@ from backend.core.security import PasswordHasher, TokenService
 from backend.modules.auth import router as auth
 from backend.modules.auth.dependencies import BrowserSession
 from backend.modules.auth.rate_limiter import LoginRateLimiter
+from backend.modules.categories import router as categories
 from backend.modules.users import router as users
 
 ERROR_STATUS = {
@@ -44,6 +45,7 @@ def create_app(settings: Settings) -> FastAPI:
     app.include_router(health.router)
     app.include_router(auth.router)
     app.include_router(users.router)
+    app.include_router(categories.router)
     return app
 
 

@@ -1,4 +1,4 @@
-import { ChevronDown, LogOut } from "lucide-react";
+import { ChevronDown, LayoutGrid, LogOut } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { ACCOUNT_PAGES } from "../account/accountPages";
@@ -83,6 +83,17 @@ function AccountMenu({ user }: { user: User }) {
               {label}
             </Link>
           ))}
+          {user.roles.includes("admin") && (
+            <Link
+              to="/admin/categories"
+              role="menuitem"
+              onClick={() => setIsOpen(false)}
+              className={MENU_ITEM_CLASSES}
+            >
+              <LayoutGrid className="size-4 text-slate-400" aria-hidden />
+              Manage categories
+            </Link>
+          )}
           <div className="my-1 border-t border-slate-100" />
           <button
             type="button"

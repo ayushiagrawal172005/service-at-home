@@ -1,8 +1,11 @@
 import { isRouteErrorResponse, Link, useRouteError } from "react-router";
+import { ApiError } from "../api/client";
 
 export function ErrorPage() {
   const error = useRouteError();
-  const isNotFound = isRouteErrorResponse(error) && error.status === 404;
+  const isNotFound =
+    (isRouteErrorResponse(error) || error instanceof ApiError) &&
+    error.status === 404;
 
   return (
     <section className="mx-auto flex max-w-xl flex-col items-center px-6 py-28 text-center">

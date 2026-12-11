@@ -25,13 +25,16 @@ export function click(button: string) {
 
 /** The JSON body the app sent with a request to this path. */
 export function sentBody(fetchMock: ReturnType<typeof fakeApi>, path: string) {
-  const [, request] = fetchMock.mock.calls.find(([sent]) => sent === path)!;
+  const [, request] = fetchMock.mock.calls.find(
+    ([sent, init]) => sent === path && init?.body !== undefined,
+  )!;
   return JSON.parse(String(request?.body)) as unknown;
 }
 
 const DEFAULT_REPLIES: Record<string, Reply> = {
   "GET /api/health": () => Response.json({ status: "ok", database: "up" }),
   "GET /api/auth/me": () => apiError(401, "You are not logged in."),
+  "GET /api/categories": () => Response.json([]),
 };
 
 export function apiError(status: number, message: string, field?: string) {

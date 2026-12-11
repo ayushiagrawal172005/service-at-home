@@ -15,6 +15,7 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1     # macOS/Linux: source .venv/bin/activate
 pip install -e ".[dev]"
 sah-server migrate               # create or update the database tables (run again after pulling changes)
+sah-server seed-categories       # load the starting service categories (only into an empty catalogue)
 sah-server create-admin          # optional: an administrator account (admins cannot sign up)
 cd frontend
 npm install
@@ -57,6 +58,16 @@ sah change-password
 sah logout              # logs out on all your devices
 sah profile show        # your details; `sah profile update` to change name or city
 sah address list        # saved addresses; also `sah address add` and `sah address remove ID`
+sah categories          # browse the service categories
+```
+
+Administrators manage categories in the web app (account menu → Manage categories) or the CLI:
+
+```powershell
+sah admin category list                                   # every category, with IDs and commission
+sah admin category add --name "Gardeners" --parent 10 --commission 12.5
+sah admin category edit 10 --order 1 --commission default # change only what you pass
+sah admin category disable 10                             # hide from customers; `enable` shows it again
 ```
 
 ## Check
