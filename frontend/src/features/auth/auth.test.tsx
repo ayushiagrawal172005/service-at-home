@@ -1,23 +1,14 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
-import { apiError, fakeApi, visit } from "../../test/app";
-
-const AYESHA = {
-  id: 1,
-  full_name: "Ayesha Khan",
-  email: "ayesha@example.com",
-  phone: "9876543210",
-  city: "Jaipur",
-  roles: ["customer"],
-};
-
-function type(label: string, value: string) {
-  fireEvent.change(screen.getByLabelText(label), { target: { value } });
-}
-
-function click(button: string) {
-  fireEvent.click(screen.getByRole("button", { name: button }));
-}
+import {
+  AYESHA,
+  apiError,
+  click,
+  fakeApi,
+  sentBody,
+  type,
+  visit,
+} from "../../test/app";
 
 test("a visitor logs in and sees their account in the header", async () => {
   const fetchMock = fakeApi({
@@ -35,10 +26,7 @@ test("a visitor logs in and sees their account in the header", async () => {
   expect(
     await screen.findByRole("heading", { name: /Trusted professionals/ }),
   ).toBeInTheDocument();
-  const [, request] = fetchMock.mock.calls.find(
-    ([path]) => path === "/api/auth/login",
-  )!;
-  expect(JSON.parse(String(request?.body))).toEqual({
+  expect(sentBody(fetchMock, "/api/auth/login")).toEqual({
     identifier: "ayesha@example.com",
     password: "StrongPass1",
   });

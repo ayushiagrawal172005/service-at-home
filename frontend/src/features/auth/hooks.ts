@@ -5,7 +5,7 @@ import type { components } from "../../api/schema";
 type Schemas = components["schemas"];
 export type User = Schemas["UserView"];
 
-const CURRENT_USER_KEY = ["current-user"];
+export const CURRENT_USER_KEY = ["current-user"];
 
 /** The logged-in user, or null when nobody is logged in. */
 export function useCurrentUser() {

@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { Alert } from "../../components/ui/Alert";
 import { Button } from "../../components/ui/Button";
+import { Panel } from "../../components/ui/Panel";
 import { TextField } from "../../components/ui/TextField";
-import { FormPage } from "./FormPage";
-import { fieldError, formError, formValues } from "./forms";
+import { fieldError, formError, formValues } from "../../lib/forms";
 import { useChangePassword } from "./hooks";
 
 const FIELDS = [
@@ -34,11 +34,11 @@ export function AccountSecurityPage() {
 
   const problem = formError(changePassword.error, FIELDS);
   return (
-    <FormPage
-      title="Account security"
-      subtitle="Change your password. Your other devices will be logged out."
+    <Panel
+      title="Change password"
+      description="Your other devices will be logged out when you change it."
     >
-      <form onSubmit={handleSubmit} className="space-y-5">
+      <form onSubmit={handleSubmit} className="max-w-md space-y-5">
         {problem && <Alert tone="error">{problem}</Alert>}
         {changePassword.isSuccess && (
           <Alert tone="success">
@@ -73,10 +73,14 @@ export function AccountSecurityPage() {
             passwordsDiffer ? "The two passwords do not match." : undefined
           }
         />
-        <Button type="submit" isLoading={changePassword.isPending}>
+        <Button
+          type="submit"
+          isLoading={changePassword.isPending}
+          className="sm:w-auto"
+        >
           Change password
         </Button>
       </form>
-    </FormPage>
+    </Panel>
   );
 }

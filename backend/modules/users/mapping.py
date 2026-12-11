@@ -1,9 +1,10 @@
-"""Maps the User class to the users table."""
+"""Maps the User and Address classes to their tables."""
 
-from sqlalchemy import Boolean, Column, Integer, String, Table
+from sqlalchemy import Boolean, Column, ForeignKey, Integer, String, Table
+from sqlalchemy.orm import relationship
 
 from backend.core.database import mapper_registry
-from backend.modules.users.domain import User
+from backend.modules.users.domain import Address, User
 
 users_table = Table(
     "users",
@@ -18,4 +19,26 @@ users_table = Table(
     Column("session_version", Integer, nullable=False),
 )
 
-mapper_registry.map_imperatively(User, users_table)
+addresses_table = Table(
+    "addresses",
+    mapper_registry.metadata,
+    Column("id", Integer, primary_key=True),
+    Column("user_id", ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True),
+    Column("label", String(30), nullable=False),
+    Column("line1", String(100), nullable=False),
+    Column("line2", String(100), nullable=False),
+    Column("city", String(60), nullable=False),
+    Column("state", String(50), nullable=False),
+    Column("pincode", String(6), nullable=False),
+)
+
+mapper_registry.map_imperatively(Address, addresses_table)
+mapper_registry.map_imperatively(
+    User,
+    users_table,
+    properties={
+        "addresses": relationship(
+            Address, cascade="all, delete-orphan", order_by=addresses_table.c.id
+        )
+    },
+)

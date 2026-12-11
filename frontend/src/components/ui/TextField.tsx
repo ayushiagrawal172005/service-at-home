@@ -33,7 +33,7 @@ export function TextField({
         {label}
       </label>
       <div
-        className={`mt-1.5 flex items-center rounded-lg border bg-white shadow-xs transition focus-within:ring-4 ${frameColour}`}
+        className={`mt-1.5 flex items-center rounded-lg border bg-white shadow-xs transition focus-within:ring-4 has-disabled:bg-slate-50 has-disabled:shadow-none ${frameColour}`}
       >
         {leading && (
           <span className="border-r border-slate-200 pr-3 pl-3.5 text-sm text-slate-500">
@@ -45,7 +45,7 @@ export function TextField({
           type={isPassword && isRevealed ? "text" : type}
           aria-invalid={error ? true : undefined}
           aria-describedby={note ? `${id}-note` : undefined}
-          className="w-full min-w-0 rounded-lg bg-transparent px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+          className="w-full min-w-0 rounded-lg bg-transparent px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none disabled:cursor-not-allowed disabled:text-slate-500"
           {...inputProps}
         />
         {isPassword && (

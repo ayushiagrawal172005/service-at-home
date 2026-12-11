@@ -1,6 +1,7 @@
-import { ChevronDown, KeyRound, LogOut } from "lucide-react";
+import { ChevronDown, LogOut } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { ACCOUNT_PAGES } from "../account/accountPages";
 import { useCurrentUser, useLogOut, type User } from "./hooks";
 
 /** The header's account area: log in / sign up, or the logged-in user's menu. */
@@ -70,15 +71,19 @@ function AccountMenu({ user }: { user: User }) {
             <p className="truncate text-sm text-slate-500">{user.email}</p>
           </div>
           <div className="my-1 border-t border-slate-100" />
-          <Link
-            to="/account/security"
-            role="menuitem"
-            onClick={() => setIsOpen(false)}
-            className={MENU_ITEM_CLASSES}
-          >
-            <KeyRound className="size-4 text-slate-400" aria-hidden />
-            Account security
-          </Link>
+          {ACCOUNT_PAGES.map(({ to, label, Icon }) => (
+            <Link
+              key={to}
+              to={to}
+              role="menuitem"
+              onClick={() => setIsOpen(false)}
+              className={MENU_ITEM_CLASSES}
+            >
+              <Icon className="size-4 text-slate-400" aria-hidden />
+              {label}
+            </Link>
+          ))}
+          <div className="my-1 border-t border-slate-100" />
           <button
             type="button"
             role="menuitem"

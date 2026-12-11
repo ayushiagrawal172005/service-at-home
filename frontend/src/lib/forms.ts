@@ -1,4 +1,4 @@
-import { ApiError } from "../../api/client";
+import { ApiError } from "../api/client";
 
 /** Reads the named text fields of a submitted form. */
 export function formValues<Name extends string>(

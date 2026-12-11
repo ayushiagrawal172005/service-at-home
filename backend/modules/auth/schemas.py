@@ -4,8 +4,6 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from backend.modules.users.domain import Role, User
-
 
 class SignUpRequest(BaseModel):
     full_name: str
@@ -28,23 +26,3 @@ class ChangePasswordRequest(BaseModel):
 class AccessToken(BaseModel):
     access_token: str
     token_type: Literal["bearer"] = "bearer"
-
-
-class UserView(BaseModel):
-    id: int
-    full_name: str
-    email: str
-    phone: str
-    city: str
-    roles: list[Role]
-
-    @classmethod
-    def of(cls, user: User) -> "UserView":
-        return cls(
-            id=user.id,
-            full_name=user.full_name,
-            email=user.email,
-            phone=user.phone,
-            city=user.city,
-            roles=user.roles,
-        )

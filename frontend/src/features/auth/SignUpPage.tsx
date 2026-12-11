@@ -4,7 +4,7 @@ import { Alert } from "../../components/ui/Alert";
 import { Button } from "../../components/ui/Button";
 import { TextField } from "../../components/ui/TextField";
 import { FormPage } from "./FormPage";
-import { fieldError, formError, formValues } from "./forms";
+import { fieldError, formError, formValues } from "../../lib/forms";
 import { useCurrentUser, useSignUp } from "./hooks";
 
 const FIELDS = ["full_name", "email", "phone", "city", "password"] as const;

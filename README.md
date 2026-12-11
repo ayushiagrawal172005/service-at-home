@@ -55,6 +55,8 @@ sah login               # email or mobile number + password
 sah whoami              # the account you are logged in with
 sah change-password
 sah logout              # logs out on all your devices
+sah profile show        # your details; `sah profile update` to change name or city
+sah address list        # saved addresses; also `sah address add` and `sah address remove ID`
 ```
 
 ## Check

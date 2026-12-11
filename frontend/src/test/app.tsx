@@ -1,10 +1,33 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { vi } from "vitest";
 import { routes } from "../app/routes";
 
 type Reply = () => Response;
+
+export const AYESHA = {
+  id: 1,
+  full_name: "Ayesha Khan",
+  email: "ayesha@example.com",
+  phone: "9876543210",
+  city: "Jaipur",
+  roles: ["customer"],
+};
+
+export function type(label: string, value: string) {
+  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+}
+
+export function click(button: string) {
+  fireEvent.click(screen.getByRole("button", { name: button }));
+}
+
+/** The JSON body the app sent with a request to this path. */
+export function sentBody(fetchMock: ReturnType<typeof fakeApi>, path: string) {
+  const [, request] = fetchMock.mock.calls.find(([sent]) => sent === path)!;
+  return JSON.parse(String(request?.body)) as unknown;
+}
 
 const DEFAULT_REPLIES: Record<string, Reply> = {
   "GET /api/health": () => Response.json({ status: "ok", database: "up" }),

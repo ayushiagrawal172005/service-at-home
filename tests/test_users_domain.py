@@ -1,11 +1,13 @@
 import pytest
 
-from backend.core.errors import InvalidInputError
+from backend.core.errors import InvalidInputError, NotFoundError
 from backend.modules.users.domain import (
     AccountDetails,
+    AddressDetails,
     Email,
     NewPassword,
     PhoneNumber,
+    PinCode,
     Role,
     User,
     parse_login_id,
@@ -75,6 +77,47 @@ def test_admin_is_also_a_customer() -> None:
     user.grant_admin()
 
     assert user.roles == [Role.CUSTOMER, Role.ADMIN]
+
+
+def home_address() -> AddressDetails:
+    return AddressDetails.create(
+        label="Home",
+        line1="12 MG Road",
+        line2="",
+        city="Jaipur",
+        state="Rajasthan",
+        pincode="302001",
+    )
+
+
+@pytest.mark.parametrize("raw", ["012345", "30200", "3020011", "30200a"])
+def test_invalid_pin_code_is_rejected(raw: str) -> None:
+    with pytest.raises(InvalidInputError) as error:
+        PinCode(raw)
+
+    assert error.value.field == "pincode"
+
+
+def test_profile_update_tidies_name_and_city() -> None:
+    user = new_user()
+
+    user.update_profile(full_name=" Ayesha  Khan ", city=" Udaipur ")
+
+    assert (user.full_name, user.city) == ("Ayesha Khan", "Udaipur")
+
+
+def test_a_user_can_save_at_most_ten_addresses() -> None:
+    user = new_user()
+    for _ in range(User.MAX_ADDRESSES):
+        user.add_address(home_address())
+
+    with pytest.raises(InvalidInputError, match="up to 10"):
+        user.add_address(home_address())
+
+
+def test_removing_an_address_the_user_does_not_own_is_not_found() -> None:
+    with pytest.raises(NotFoundError):
+        new_user().remove_address(42)
 
 
 def test_changing_the_password_ends_existing_sessions() -> None:

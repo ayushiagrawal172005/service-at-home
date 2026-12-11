@@ -138,6 +138,64 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/users/profile": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Update Profile
+     * @description Change your name and city.
+     */
+    put: operations["update_profile_api_users_profile_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/users/addresses": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Addresses */
+    get: operations["list_addresses_api_users_addresses_get"];
+    put?: never;
+    /**
+     * Add Address
+     * @description Save an address to pick when booking (up to 10).
+     */
+    post: operations["add_address_api_users_addresses_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/users/addresses/{address_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Remove Address */
+    delete: operations["remove_address_api_users_addresses__address_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -152,6 +210,41 @@ export interface components {
        * @constant
        */
       token_type: "bearer";
+    };
+    /** AddressRequest */
+    AddressRequest: {
+      /** Label */
+      label: string;
+      /** Line1 */
+      line1: string;
+      /**
+       * Line2
+       * @default
+       */
+      line2: string;
+      /** City */
+      city: string;
+      /** State */
+      state: string;
+      /** Pincode */
+      pincode: string;
+    };
+    /** AddressView */
+    AddressView: {
+      /** Id */
+      id: number;
+      /** Label */
+      label: string;
+      /** Line1 */
+      line1: string;
+      /** Line2 */
+      line2: string;
+      /** City */
+      city: string;
+      /** State */
+      state: string;
+      /** Pincode */
+      pincode: string;
     };
     /** ChangePasswordRequest */
     ChangePasswordRequest: {
@@ -184,6 +277,13 @@ export interface components {
       identifier: string;
       /** Password */
       password: string;
+    };
+    /** ProfileUpdate */
+    ProfileUpdate: {
+      /** Full Name */
+      full_name: string;
+      /** City */
+      city: string;
     };
     /**
      * Role
@@ -409,6 +509,121 @@ export interface operations {
         "application/json": components["schemas"]["ChangePasswordRequest"];
       };
     };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_profile_api_users_profile_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ProfileUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UserView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_addresses_api_users_addresses_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AddressView"][];
+        };
+      };
+    };
+  };
+  add_address_api_users_addresses_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AddressRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AddressView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  remove_address_api_users_addresses__address_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        address_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
     responses: {
       /** @description Successful Response */
       204: {

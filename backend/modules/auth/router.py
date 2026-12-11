@@ -8,9 +8,9 @@ from backend.modules.auth.schemas import (
     ChangePasswordRequest,
     LoginRequest,
     SignUpRequest,
-    UserView,
 )
 from backend.modules.users.domain import AccountDetails, NewPassword, parse_login_id
+from backend.modules.users.schemas import UserView
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 

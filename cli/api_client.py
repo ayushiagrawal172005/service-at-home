@@ -30,6 +30,12 @@ class ApiClient:
     def post(self, path: str, body: dict[str, str] | None = None) -> Any:
         return self._send("POST", path, body)
 
+    def put(self, path: str, body: dict[str, str]) -> Any:
+        return self._send("PUT", path, body)
+
+    def delete(self, path: str) -> None:
+        self._send("DELETE", path)
+
     def _send(self, method: str, path: str, body: dict[str, str] | None = None) -> Any:
         try:
             response = self._http.request(method, path, json=body)

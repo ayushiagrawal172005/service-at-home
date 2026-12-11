@@ -1,34 +1,11 @@
 from typing import Any
 
-import httpx
 from fastapi.testclient import TestClient
 from typer.testing import CliRunner
 
 from backend import manage
 from backend.core.config import Settings
-from tests.conftest import NEW_ACCOUNT
-
-WEB_HEADERS = {"X-CSRF-Protection": "1"}
-
-
-def sign_up(client: TestClient, **changes: str) -> httpx.Response:
-    return client.post("/api/auth/register", json=NEW_ACCOUNT | changes, headers=WEB_HEADERS)
-
-
-def bearer_token(client: TestClient, identifier: str, password: str) -> str:
-    response = client.post("/api/auth/token", json={"identifier": identifier, "password": password})
-    assert response.status_code == 200
-    token: str = response.json()["access_token"]
-    return token
-
-
-def as_bearer(token: str) -> dict[str, str]:
-    return {"Authorization": f"Bearer {token}"}
-
-
-def error_of(response: httpx.Response) -> dict[str, Any]:
-    error: dict[str, Any] = response.json()["error"]
-    return error
+from tests.conftest import WEB_HEADERS, as_bearer, bearer_token, error_of, sign_up
 
 
 def test_sign_up_opens_an_account_and_logs_in_to_the_web_app(client: TestClient) -> None:

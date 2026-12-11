@@ -1,36 +1,8 @@
 """The account commands, run against the real API on a temporary database."""
 
-from collections.abc import Callable
-from pathlib import Path
-
-import pytest
-from fastapi.testclient import TestClient
-from typer.testing import CliRunner, Result
-
-from cli.api_client import ApiClient, ApiError
-from cli.main import CliContext, app
+from cli.api_client import ApiError
 from cli.session_store import SessionStore
-
-type RunCli = Callable[..., Result]
-
-SIGN_UP_ANSWERS = "Ayesha Khan\nayesha@example.com\n9876543210\nJaipur\nStrongPass1\nStrongPass1\n"
-
-
-@pytest.fixture
-def store(tmp_path: Path) -> SessionStore:
-    return SessionStore(tmp_path / "cli")
-
-
-@pytest.fixture
-def sah(client: TestClient, store: SessionStore) -> RunCli:
-    def run(*args: str, answers: str | None = None) -> Result:
-        # Sends the CLI's requests straight to the in-memory app instead of the network.
-        api = ApiClient(store.api_url, token=store.token, transport=client._transport)
-        return CliRunner().invoke(
-            app, list(args), obj=CliContext(store=store, api=api), input=answers
-        )
-
-    return run
+from tests.conftest import SIGN_UP_ANSWERS, RunCli
 
 
 def test_signup_asks_for_details_and_logs_in(sah: RunCli, store: SessionStore) -> None:

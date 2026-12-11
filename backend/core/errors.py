@@ -16,6 +16,10 @@ class AuthenticationError(DomainError):
     """The caller is not logged in, or their credentials are wrong."""
 
 
+class NotFoundError(DomainError):
+    """The thing asked for does not exist, or belongs to someone else."""
+
+
 class PermissionDeniedError(DomainError):
     """The caller is logged in but may not do this."""
 

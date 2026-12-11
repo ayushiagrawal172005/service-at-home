@@ -12,6 +12,7 @@ from backend.core.errors import (
     ConflictError,
     DomainError,
     InvalidInputError,
+    NotFoundError,
     PermissionDeniedError,
     TooManyAttemptsError,
 )
@@ -19,11 +20,13 @@ from backend.core.security import PasswordHasher, TokenService
 from backend.modules.auth import router as auth
 from backend.modules.auth.dependencies import BrowserSession
 from backend.modules.auth.rate_limiter import LoginRateLimiter
+from backend.modules.users import router as users
 
 ERROR_STATUS = {
     InvalidInputError: status.HTTP_422_UNPROCESSABLE_CONTENT,
     AuthenticationError: status.HTTP_401_UNAUTHORIZED,
     PermissionDeniedError: status.HTTP_403_FORBIDDEN,
+    NotFoundError: status.HTTP_404_NOT_FOUND,
     ConflictError: status.HTTP_409_CONFLICT,
     TooManyAttemptsError: status.HTTP_429_TOO_MANY_REQUESTS,
 }
@@ -40,6 +43,7 @@ def create_app(settings: Settings) -> FastAPI:
     app.add_exception_handler(RequestValidationError, respond_to_invalid_request)
     app.include_router(health.router)
     app.include_router(auth.router)
+    app.include_router(users.router)
     return app
 
 

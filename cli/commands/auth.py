@@ -52,7 +52,7 @@ def logout(ctx: typer.Context) -> None:
 
 def whoami(ctx: typer.Context) -> None:
     """Show the account you are logged in with."""
-    _require_login(ctx)
+    require_login(ctx)
     user = ctx.obj.api.get("/api/auth/me")
     console.print(_account_table(user))
 
@@ -69,7 +69,7 @@ def change_password(
     ),
 ) -> None:
     """Change your password; your other devices are logged out."""
-    _require_login(ctx)
+    require_login(ctx)
     email = ctx.obj.api.get("/api/auth/me")["email"]
     passwords = {"current_password": current_password, "new_password": new_password}
     ctx.obj.api.post("/api/auth/change-password", passwords)
@@ -84,7 +84,7 @@ def _log_in(ctx: typer.Context, identifier: str, password: str) -> None:
     ctx.obj.api.use_token(token)
 
 
-def _require_login(ctx: typer.Context) -> None:
+def require_login(ctx: typer.Context) -> None:
     if ctx.obj.store.token is None:
         print_error("You are not logged in. Run: sah login")
         raise typer.Exit(1)

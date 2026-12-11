@@ -4,10 +4,11 @@ import re
 from dataclasses import dataclass
 from enum import StrEnum
 
-from backend.core.errors import InvalidInputError
+from backend.core.errors import InvalidInputError, NotFoundError
 
 EMAIL_PATTERN = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
 MOBILE_PATTERN = re.compile(r"[6-9]\d{9}")
+PIN_CODE_PATTERN = re.compile(r"[1-9]\d{5}")
 
 
 class Email:
@@ -69,11 +70,62 @@ def parse_login_id(raw: str) -> LoginId:
         ) from error
 
 
-def clean_text(raw: str, field: str, max_length: int) -> str:
+def clean_text(raw: str, field: str, max_length: int, min_length: int = 2) -> str:
     text = " ".join(raw.split())
-    if not 2 <= len(text) <= max_length:
-        raise InvalidInputError(f"Enter between 2 and {max_length} characters.", field=field)
+    if not min_length <= len(text) <= max_length:
+        raise InvalidInputError(
+            f"Enter between {min_length} and {max_length} characters.", field=field
+        )
     return text
+
+
+class PinCode:
+    """An Indian postal PIN code: 6 digits, never starting with 0."""
+
+    def __init__(self, raw: str) -> None:
+        value = raw.replace(" ", "")
+        if not PIN_CODE_PATTERN.fullmatch(value):
+            raise InvalidInputError("Enter a valid 6-digit PIN code.", field="pincode")
+        self.value = value
+
+
+@dataclass(frozen=True)
+class AddressDetails:
+    """A place where a service can be delivered."""
+
+    label: str
+    line1: str
+    line2: str
+    city: str
+    state: str
+    pincode: PinCode
+
+    @classmethod
+    def create(
+        cls, *, label: str, line1: str, line2: str, city: str, state: str, pincode: str
+    ) -> "AddressDetails":
+        return cls(
+            label=clean_text(label, "label", max_length=30),
+            line1=clean_text(line1, "line1", max_length=100),
+            line2=clean_text(line2, "line2", max_length=100, min_length=0),
+            city=clean_text(city, "city", max_length=60),
+            state=clean_text(state, "state", max_length=50),
+            pincode=PinCode(pincode),
+        )
+
+
+class Address:
+    """A saved address, owned by one user."""
+
+    id: int
+
+    def __init__(self, details: AddressDetails) -> None:
+        self.label = details.label
+        self.line1 = details.line1
+        self.line2 = details.line2
+        self.city = details.city
+        self.state = details.state
+        self.pincode = details.pincode.value
 
 
 @dataclass(frozen=True)
@@ -103,6 +155,8 @@ class Role(StrEnum):
 class User:
     """An account. Every account can book services; admins also run the platform."""
 
+    MAX_ADDRESSES = 10
+
     id: int
 
     def __init__(self, details: AccountDetails, password_hash: str) -> None:
@@ -113,10 +167,35 @@ class User:
         self.password_hash = password_hash
         self.is_admin = False
         self.session_version = 1
+        self.addresses: list[Address] = []
 
     @property
     def roles(self) -> list[Role]:
         return [Role.CUSTOMER, Role.ADMIN] if self.is_admin else [Role.CUSTOMER]
+
+    def update_profile(self, *, full_name: str, city: str) -> None:
+        """Email and mobile cannot change yet: that needs OTP re-verification."""
+        self.full_name = clean_text(full_name, "full_name", max_length=100)
+        self.city = clean_text(city, "city", max_length=60)
+
+    def add_address(self, details: AddressDetails) -> Address:
+        if len(self.addresses) >= self.MAX_ADDRESSES:
+            raise InvalidInputError(
+                f"You can save up to {self.MAX_ADDRESSES} addresses. Remove one to add another."
+            )
+        address = Address(details)
+        self.addresses.append(address)
+        return address
+
+    def remove_address(self, address_id: int) -> None:
+        self.addresses.remove(self._own_address(address_id))
+
+    def _own_address(self, address_id: int) -> Address:
+        # Someone else's address is "not found", so its existence is not revealed.
+        for address in self.addresses:
+            if address.id == address_id:
+                return address
+        raise NotFoundError("This address was not found.")
 
     def grant_admin(self) -> None:
         self.is_admin = True

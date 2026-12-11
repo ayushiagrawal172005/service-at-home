@@ -72,7 +72,7 @@ class AuthService:
     def _open_account(self, details: AccountDetails, password: NewPassword) -> User:
         self._ensure_not_registered(details)
         user = User(details, self._hasher.hash(password.value))
-        self._users.add(user)
+        self._users.save(user)
         return user
 
     def _ensure_not_registered(self, details: AccountDetails) -> None:

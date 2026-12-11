@@ -23,6 +23,14 @@ export function postJson<T>(path: string, body?: unknown): Promise<T> {
   return send<T>("POST", path, body);
 }
 
+export function putJson<T>(path: string, body: unknown): Promise<T> {
+  return send<T>("PUT", path, body);
+}
+
+export function deleteJson(path: string): Promise<void> {
+  return send<void>("DELETE", path);
+}
+
 async function send<T>(
   method: string,
   path: string,

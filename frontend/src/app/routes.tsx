@@ -1,4 +1,7 @@
-import type { RouteObject } from "react-router";
+import { Navigate, type RouteObject } from "react-router";
+import { AccountLayout } from "../features/account/AccountLayout";
+import { AddressesPage } from "../features/account/AddressesPage";
+import { ProfilePage } from "../features/account/ProfilePage";
 import { AccountSecurityPage } from "../features/auth/AccountSecurityPage";
 import { LogInPage } from "../features/auth/LogInPage";
 import { RequireLogin } from "../features/auth/RequireLogin";
@@ -21,7 +24,16 @@ export const routes: RouteObject[] = [
           {
             element: <RequireLogin />,
             children: [
-              { path: "account/security", element: <AccountSecurityPage /> },
+              {
+                path: "account",
+                element: <AccountLayout />,
+                children: [
+                  { index: true, element: <Navigate to="profile" replace /> },
+                  { path: "profile", element: <ProfilePage /> },
+                  { path: "addresses", element: <AddressesPage /> },
+                  { path: "security", element: <AccountSecurityPage /> },
+                ],
+              },
             ],
           },
           {
