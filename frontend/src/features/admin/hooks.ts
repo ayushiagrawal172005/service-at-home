@@ -6,8 +6,36 @@ import { CATALOGUE_KEY } from "../catalog/hooks";
 type Schemas = components["schemas"];
 export type AdminCategory = Schemas["AdminCategoryView"];
 export type CategorySettings = Schemas["CategoryUpdate"];
+export type AdminProvider = Schemas["AdminProviderView"];
 
 const ADMIN_CATEGORIES_PATH = "/api/admin/categories";
+const ADMIN_PROVIDERS_PATH = "/api/admin/providers";
+const ADMIN_PROVIDERS_KEY = ["admin-providers"];
+
+/** Providers with the given status, oldest first; every provider without one. */
+export function useAdminProviders(status?: Schemas["VerificationStatus"]) {
+  const query = status ? `?status=${status}` : "";
+  return useQuery({
+    queryKey: [...ADMIN_PROVIDERS_KEY, status ?? "all"],
+    queryFn: () => getJson<AdminProvider[]>(ADMIN_PROVIDERS_PATH + query),
+  });
+}
+
+export function useDecideProvider() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      request,
+    }: {
+      id: number;
+      request: Schemas["VerificationRequest"];
+    }) =>
+      putJson<AdminProvider>(`${ADMIN_PROVIDERS_PATH}/${id}/verify`, request),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ADMIN_PROVIDERS_KEY }),
+  });
+}
 
 export function useAdminCategories() {
   return useQuery({

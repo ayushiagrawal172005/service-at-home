@@ -48,9 +48,84 @@ test("customers are told the admin pages are not for them", async () => {
   ).toBeInTheDocument();
 });
 
+const WAITING_PROVIDER = {
+  id: 5,
+  display_name: "Ravi Electricals",
+  title: "Licensed electrician",
+  years_experience: 8,
+  city: "Jaipur",
+  bio: "Wiring, fittings and repairs for homes and shops.",
+  status: "pending",
+  verification_note: "",
+  verified_on: null,
+  user: {
+    full_name: "Ravi Kumar",
+    email: "ravi@example.com",
+    phone: "9811111111",
+  },
+};
+
+test("the admin console opens on the providers waiting for verification", async () => {
+  fakeApi({
+    ...AS_ADMIN,
+    "GET /api/admin/providers?status=pending": () =>
+      Response.json([WAITING_PROVIDER]),
+  });
+  visit("/admin");
+
+  expect(await screen.findByText("Ravi Electricals")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: /9811111111/ })).toHaveAttribute(
+    "href",
+    "tel:+919811111111",
+  );
+});
+
+test("an admin approves a provider", async () => {
+  let waiting = [WAITING_PROVIDER];
+  const fetchMock = fakeApi({
+    ...AS_ADMIN,
+    "GET /api/admin/providers?status=pending": () => Response.json(waiting),
+    "PUT /api/admin/providers/5/verify": () => {
+      waiting = [];
+      return Response.json({ ...WAITING_PROVIDER, status: "verified" });
+    },
+  });
+  visit("/admin/providers");
+
+  await screen.findByText("Ravi Electricals");
+  type("Note to Ravi Electricals", "Licence checked.");
+  click("Approve Ravi Electricals");
+
+  expect(
+    await screen.findByText("No providers here right now."),
+  ).toBeInTheDocument();
+  expect(sentBody(fetchMock, "/api/admin/providers/5/verify")).toEqual({
+    decision: "approve",
+    note: "Licence checked.",
+  });
+});
+
+test("rejecting without a note shows why it was refused", async () => {
+  fakeApi({
+    ...AS_ADMIN,
+    "GET /api/admin/providers?status=pending": () =>
+      Response.json([WAITING_PROVIDER]),
+    "PUT /api/admin/providers/5/verify": () =>
+      apiError(422, "Enter between 5 and 500 characters.", "note"),
+  });
+  visit("/admin/providers");
+
+  await screen.findByText("Ravi Electricals");
+  click("Reject Ravi Electricals");
+
+  expect(
+    await screen.findByText("Enter between 5 and 500 characters."),
+  ).toBeInTheDocument();
+});
+
 test("an admin sees every category with its commission", async () => {
   fakeApi(AS_ADMIN);
-  visit("/admin");
+  visit("/admin/categories");
 
   expect(await screen.findByText("Electricians")).toBeInTheDocument();
   expect(screen.getByText(/Commission 12.5%/)).toBeInTheDocument();
