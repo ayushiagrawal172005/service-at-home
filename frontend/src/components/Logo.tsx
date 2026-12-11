@@ -6,7 +6,7 @@ export function Logo() {
       <span className="flex size-9 items-center justify-center rounded-xl bg-linear-to-br from-brand-500 to-brand-700 text-white shadow-sm">
         <House className="size-5" aria-hidden />
       </span>
-      <span className="text-lg font-bold tracking-tight text-slate-900">
+      <span className="text-lg font-bold tracking-tight whitespace-nowrap text-slate-900">
         Service <span className="font-medium text-brand-600">at</span> Home
       </span>
     </span>

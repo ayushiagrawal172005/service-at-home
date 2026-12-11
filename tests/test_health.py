@@ -2,12 +2,12 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from backend.core.database import Database
+from backend.core.config import Settings
 from backend.main import create_app
 
 
 def check_health(database_url: str) -> dict[str, str]:
-    client = TestClient(create_app(Database(database_url)))
+    client = TestClient(create_app(Settings(database_url=database_url, password_hash_rounds=4)))
     response = client.get("/api/health")
     assert response.status_code == 200
     report: dict[str, str] = response.json()

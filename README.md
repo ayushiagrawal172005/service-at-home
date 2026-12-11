@@ -14,6 +14,8 @@ Requires Python 3.12+ and Node.js 20+.
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1     # macOS/Linux: source .venv/bin/activate
 pip install -e ".[dev]"
+sah-server migrate               # create or update the database tables (run again after pulling changes)
+sah-server create-admin          # optional: an administrator account (admins cannot sign up)
 cd frontend
 npm install
 ```
@@ -28,6 +30,8 @@ Settings come from environment variables or a `.env` file in the project folder:
 | Variable | Default |
 |---|---|
 | `DATABASE_URL` | SQLite file `service_at_home.db` in the project folder. PostgreSQL: `postgresql+psycopg://user:password@host:5432/service_at_home` |
+| `SECRET_KEY` | A development-only key. **Required in production:** a random value of at least 32 characters (signs login sessions) |
+| `APP_ENV` | `development`. Set to `production` on the live server (also makes session cookies HTTPS-only) |
 
 ## Run
 
@@ -41,6 +45,16 @@ sah status              # (any terminal) CLI: check the server is healthy
 # Terminal 2
 cd frontend
 npm run dev             # web app — open http://localhost:5173 in a browser
+```
+
+CLI account commands (run `sah --help` for everything):
+
+```powershell
+sah signup              # create an account (asks for your details)
+sah login               # email or mobile number + password
+sah whoami              # the account you are logged in with
+sah change-password
+sah logout              # logs out on all your devices
 ```
 
 ## Check

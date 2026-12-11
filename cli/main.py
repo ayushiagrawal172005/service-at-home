@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import typer
 
 from cli.api_client import ApiClient, ApiError
+from cli.commands import auth
 from cli.output import console, print_error, print_success, print_warning
 from cli.session_store import SessionStore
 
@@ -12,6 +13,9 @@ app = typer.Typer(
     help="Service at Home — book trusted professionals from your terminal.",
     no_args_is_help=True,
 )
+
+for account_command in (auth.signup, auth.login, auth.logout, auth.whoami, auth.change_password):
+    app.command()(account_command)
 
 
 @dataclass
@@ -25,7 +29,7 @@ def connect(ctx: typer.Context) -> None:
     # Tests pass their own CliContext through `obj`; normal runs build the real one.
     if ctx.obj is None:
         store = SessionStore.default()
-        ctx.obj = CliContext(store=store, api=ApiClient(store.api_url))
+        ctx.obj = CliContext(store=store, api=ApiClient(store.api_url, token=store.token))
 
 
 @app.command()

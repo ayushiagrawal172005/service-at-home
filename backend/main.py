@@ -1,17 +1,65 @@
 """Builds the web application."""
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, status
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 
 from backend import health
 from backend.core.config import Settings
 from backend.core.database import Database
+from backend.core.errors import (
+    AuthenticationError,
+    ConflictError,
+    DomainError,
+    InvalidInputError,
+    PermissionDeniedError,
+    TooManyAttemptsError,
+)
+from backend.core.security import PasswordHasher, TokenService
+from backend.modules.auth import router as auth
+from backend.modules.auth.dependencies import BrowserSession
+from backend.modules.auth.rate_limiter import LoginRateLimiter
+
+ERROR_STATUS = {
+    InvalidInputError: status.HTTP_422_UNPROCESSABLE_CONTENT,
+    AuthenticationError: status.HTTP_401_UNAUTHORIZED,
+    PermissionDeniedError: status.HTTP_403_FORBIDDEN,
+    ConflictError: status.HTTP_409_CONFLICT,
+    TooManyAttemptsError: status.HTTP_429_TOO_MANY_REQUESTS,
+}
 
 
-def create_app(database: Database) -> FastAPI:
+def create_app(settings: Settings) -> FastAPI:
     app = FastAPI(title="Service at Home API", version="0.1.0")
-    app.state.database = database
+    app.state.database = Database(settings.database_url)
+    app.state.hasher = PasswordHasher(settings.password_hash_rounds)
+    app.state.tokens = TokenService(settings.secret_key)
+    app.state.login_limiter = LoginRateLimiter()
+    app.state.browser_session = BrowserSession(secure=settings.is_production)
+    app.add_exception_handler(DomainError, respond_to_domain_error)
+    app.add_exception_handler(RequestValidationError, respond_to_invalid_request)
     app.include_router(health.router)
+    app.include_router(auth.router)
     return app
 
 
-app = create_app(Database(Settings.from_environment().database_url))
+def error_response(status_code: int, message: str, field: str | None) -> JSONResponse:
+    """Every error has the same shape, so the CLI and the web app can show its message."""
+    return JSONResponse({"error": {"message": message, "field": field}}, status_code=status_code)
+
+
+async def respond_to_domain_error(request: Request, error: Exception) -> JSONResponse:
+    assert isinstance(error, DomainError)
+    return error_response(ERROR_STATUS[type(error)], error.message, error.field)
+
+
+async def respond_to_invalid_request(request: Request, error: Exception) -> JSONResponse:
+    assert isinstance(error, RequestValidationError)
+    first_problem = error.errors()[0]
+    field = str(first_problem["loc"][-1])
+    return error_response(
+        status.HTTP_422_UNPROCESSABLE_CONTENT, f"{field}: {first_problem['msg']}", field
+    )
+
+
+app = create_app(Settings.from_environment())

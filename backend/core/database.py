@@ -1,8 +1,22 @@
-"""Database connection."""
+"""Database connection, object mapping, migrations and transactions."""
 
-from fastapi import Request
+from collections.abc import Iterator
+from contextlib import AbstractContextManager
+from typing import Annotated
+
+from alembic import command
+from alembic.config import Config
+from fastapi import Depends, Request
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session, registry, sessionmaker
+
+from backend.core.config import PROJECT_ROOT
+
+MIGRATIONS_FOLDER = PROJECT_ROOT / "migrations"
+
+# Domain classes are mapped to tables here, so they stay free of database code.
+mapper_registry = registry()
 
 
 class Database:
@@ -12,6 +26,7 @@ class Database:
         # SQLite connections are shared across the server's worker threads.
         connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
         self._engine = create_engine(url, connect_args=connect_args)
+        self._sessions = sessionmaker(self._engine, expire_on_commit=False)
 
     def is_reachable(self) -> bool:
         try:
@@ -21,8 +36,29 @@ class Database:
             return False
         return True
 
+    def migrate(self) -> None:
+        """Brings the tables up to date with the latest migration."""
+        config = Config()
+        config.set_main_option("script_location", MIGRATIONS_FOLDER.as_posix())
+        with self._engine.begin() as connection:
+            config.attributes["connection"] = connection
+            command.upgrade(config, "head")
+
+    def transaction(self) -> AbstractContextManager[Session]:
+        """A session that commits when the block succeeds and rolls back when it fails."""
+        return self._sessions.begin()
+
 
 def get_database(request: Request) -> Database:
     """FastAPI dependency: the database the running app was created with."""
     database: Database = request.app.state.database
     return database
+
+
+def open_transaction(request: Request) -> Iterator[Session]:
+    with get_database(request).transaction() as session:
+        yield session
+
+
+# One transaction per request, committed before the response is sent.
+DbSession = Annotated[Session, Depends(open_transaction, scope="function")]

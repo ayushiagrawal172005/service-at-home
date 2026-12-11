@@ -10,16 +10,29 @@ class ApiError(Exception):
 
 
 class ApiClient:
-    def __init__(self, base_url: str, transport: httpx.BaseTransport | None = None) -> None:
+    def __init__(
+        self,
+        base_url: str,
+        token: str | None = None,
+        transport: httpx.BaseTransport | None = None,
+    ) -> None:
         self._base_url = base_url
         self._http = httpx.Client(base_url=base_url, timeout=10.0, transport=transport)
+        if token:
+            self.use_token(token)
+
+    def use_token(self, token: str) -> None:
+        self._http.headers["Authorization"] = f"Bearer {token}"
 
     def get(self, path: str) -> Any:
         return self._send("GET", path)
 
-    def _send(self, method: str, path: str) -> Any:
+    def post(self, path: str, body: dict[str, str] | None = None) -> Any:
+        return self._send("POST", path, body)
+
+    def _send(self, method: str, path: str, body: dict[str, str] | None = None) -> Any:
         try:
-            response = self._http.request(method, path)
+            response = self._http.request(method, path, json=body)
         except httpx.ConnectError as error:
             raise ApiError(
                 f"Cannot reach the server at {self._base_url}. Start it with: sah-server run"
@@ -27,5 +40,12 @@ class ApiClient:
         except httpx.TimeoutException as error:
             raise ApiError("The server took too long to respond. Please try again.") from error
         if response.is_error:
-            raise ApiError(f"The server responded with an error ({response.status_code}).")
-        return response.json()
+            raise ApiError(_error_message(response))
+        return response.json() if response.content else None
+
+
+def _error_message(response: httpx.Response) -> str:
+    try:
+        return str(response.json()["error"]["message"])
+    except (ValueError, KeyError, TypeError):
+        return f"The server responded with an error ({response.status_code})."
