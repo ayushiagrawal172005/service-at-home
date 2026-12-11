@@ -1,7 +1,7 @@
-import { ChevronDown, LayoutGrid, LogOut } from "lucide-react";
+import { ChevronDown, LogOut } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { ACCOUNT_PAGES } from "../account/accountPages";
+import { ACCOUNT_PAGES, ADMIN_AREA, PROVIDER_AREA } from "../../app/navigation";
 import { useCurrentUser, useLogOut, type User } from "./hooks";
 
 /** The header's account area: log in / sign up, or the logged-in user's menu. */
@@ -35,6 +35,9 @@ function AccountMenu({ user }: { user: User }) {
   const menu = useCloseOnOutsideClick(isOpen, () => setIsOpen(false));
   const logOut = useLogOut();
   const navigate = useNavigate();
+  const areas = user.roles.includes("admin")
+    ? [PROVIDER_AREA, ADMIN_AREA]
+    : [PROVIDER_AREA];
 
   function handleLogOut() {
     setIsOpen(false);
@@ -71,29 +74,23 @@ function AccountMenu({ user }: { user: User }) {
             <p className="truncate text-sm text-slate-500">{user.email}</p>
           </div>
           <div className="my-1 border-t border-slate-100" />
-          {ACCOUNT_PAGES.map(({ to, label, Icon }) => (
-            <Link
-              key={to}
-              to={to}
-              role="menuitem"
-              onClick={() => setIsOpen(false)}
-              className={MENU_ITEM_CLASSES}
-            >
-              <Icon className="size-4 text-slate-400" aria-hidden />
-              {label}
-            </Link>
+          {[ACCOUNT_PAGES, areas].map((group, index) => (
+            <div key={index}>
+              {index > 0 && <div className="my-1 border-t border-slate-100" />}
+              {group.map(({ to, label, Icon }) => (
+                <Link
+                  key={to}
+                  to={to}
+                  role="menuitem"
+                  onClick={() => setIsOpen(false)}
+                  className={MENU_ITEM_CLASSES}
+                >
+                  <Icon className="size-4 text-slate-400" aria-hidden />
+                  {label}
+                </Link>
+              ))}
+            </div>
           ))}
-          {user.roles.includes("admin") && (
-            <Link
-              to="/admin/categories"
-              role="menuitem"
-              onClick={() => setIsOpen(false)}
-              className={MENU_ITEM_CLASSES}
-            >
-              <LayoutGrid className="size-4 text-slate-400" aria-hidden />
-              Manage categories
-            </Link>
-          )}
           <div className="my-1 border-t border-slate-100" />
           <button
             type="button"

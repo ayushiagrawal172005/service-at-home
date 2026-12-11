@@ -59,11 +59,16 @@ sah logout              # logs out on all your devices
 sah profile show        # your details; `sah profile update` to change name or city
 sah address list        # saved addresses; also `sah address add` and `sah address remove ID`
 sah categories          # browse the service categories
+sah provider setup      # become a provider (asks for your details); an admin verifies you first
+sah provider me         # your provider profile and verification status; `sah provider update` to edit
+sah provider view ID    # a verified provider's public profile
 ```
 
-Administrators manage categories in the web app (account menu → Manage categories) or the CLI:
+Administrators run the platform in the web app (account menu → Admin console) or the CLI:
 
 ```powershell
+sah admin providers                                       # providers waiting for verification (--status all for everyone)
+sah admin verify 3 --approve                              # or --reject / --suspend with --note "why"; the provider sees the note
 sah admin category list                                   # every category, with IDs and commission
 sah admin category add --name "Gardeners" --parent 10 --commission 12.5
 sah admin category edit 10 --order 1 --commission default # change only what you pass

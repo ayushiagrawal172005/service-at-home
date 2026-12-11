@@ -30,43 +30,31 @@ const EDIT_FIELDS = [
 export function AdminCategoriesPage() {
   const { data: categories = [], error } = useAdminCategories();
   return (
-    <div className="flex-1 bg-slate-50">
-      <div className="mx-auto max-w-4xl space-y-6 px-4 py-10 sm:px-6 sm:py-14">
-        <div>
-          <p className="text-sm font-semibold text-brand-600">Admin</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-            Service categories
-          </h1>
-          <p className="mt-2 text-slate-600">
-            Customers browse these categories. Disabled ones are hidden from
-            them.
-          </p>
-        </div>
-        {error && <Alert tone="error">{formError(error, [])}</Alert>}
-        <NewCategoryForm categories={categories} />
-        <Panel
-          title="All categories"
-          description="Lower positions come first; categories in the same position are sorted by name."
-        >
-          <ul className="divide-y divide-slate-100">
-            {categories.map((category) => (
-              <li key={category.id} className="py-2">
-                <CategoryRow category={category} />
-                {category.subcategories.length > 0 && (
-                  <ul className="mt-1 ml-3 border-l border-slate-200 pl-4">
-                    {category.subcategories.map((subcategory) => (
-                      <li key={subcategory.id}>
-                        <CategoryRow category={subcategory} />
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            ))}
-          </ul>
-        </Panel>
-      </div>
-    </div>
+    <>
+      {error && <Alert tone="error">{formError(error, [])}</Alert>}
+      <NewCategoryForm categories={categories} />
+      <Panel
+        title="All categories"
+        description="Customers browse these; disabled ones are hidden from them. Lower positions come first."
+      >
+        <ul className="divide-y divide-slate-100">
+          {categories.map((category) => (
+            <li key={category.id} className="py-2">
+              <CategoryRow category={category} />
+              {category.subcategories.length > 0 && (
+                <ul className="mt-1 ml-3 border-l border-slate-200 pl-4">
+                  {category.subcategories.map((subcategory) => (
+                    <li key={subcategory.id}>
+                      <CategoryRow category={subcategory} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+      </Panel>
+    </>
   );
 }
 

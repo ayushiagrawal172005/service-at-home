@@ -277,6 +277,107 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/providers/profile": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Update Provider Profile */
+    put: operations["update_provider_profile_api_providers_profile_put"];
+    /**
+     * Become Provider
+     * @description Create your provider profile; it waits for an admin to verify it.
+     */
+    post: operations["become_provider_api_providers_profile_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/providers/me": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read Own Provider Profile
+     * @description Your provider profile, with its verification status and the admin's note.
+     */
+    get: operations["read_own_provider_profile_api_providers_me_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/providers/{provider_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read Provider
+     * @description A verified provider's public profile.
+     */
+    get: operations["read_provider_api_providers__provider_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/providers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Providers
+     * @description Providers with the given status, oldest first; every provider when no status is given.
+     */
+    get: operations["list_providers_api_admin_providers_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/providers/{provider_id}/verify": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Verify Provider
+     * @description Approve, reject or suspend a provider. Rejecting or suspending needs a note.
+     */
+    put: operations["verify_provider_api_admin_providers__provider_id__verify_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -349,6 +450,30 @@ export interface components {
       /** Subcategories */
       subcategories: components["schemas"]["AdminCategoryView"][];
     };
+    /**
+     * AdminProviderView
+     * @description What admins see: also how to contact the provider to check their documents.
+     */
+    AdminProviderView: {
+      /** Id */
+      id: number;
+      /** Display Name */
+      display_name: string;
+      /** Title */
+      title: string;
+      /** Bio */
+      bio: string;
+      /** Years Experience */
+      years_experience: number;
+      /** City */
+      city: string;
+      /** Verified On */
+      verified_on: string | null;
+      status: components["schemas"]["VerificationStatus"];
+      /** Verification Note */
+      verification_note: string;
+      user: components["schemas"]["ProviderContact"];
+    };
     /** CategoryUpdate */
     CategoryUpdate: {
       /** Name */
@@ -385,6 +510,11 @@ export interface components {
       /** New Password */
       new_password: string;
     };
+    /**
+     * Decision
+     * @enum {string}
+     */
+    Decision: "approve" | "reject" | "suspend";
     /** HTTPValidationError */
     HTTPValidationError: {
       /** Detail */
@@ -424,12 +554,77 @@ export interface components {
       /** Commission Bps */
       commission_bps?: number | null;
     };
+    /**
+     * OwnProviderView
+     * @description What the provider sees: also where their verification stands.
+     */
+    OwnProviderView: {
+      /** Id */
+      id: number;
+      /** Display Name */
+      display_name: string;
+      /** Title */
+      title: string;
+      /** Bio */
+      bio: string;
+      /** Years Experience */
+      years_experience: number;
+      /** City */
+      city: string;
+      /** Verified On */
+      verified_on: string | null;
+      status: components["schemas"]["VerificationStatus"];
+      /** Verification Note */
+      verification_note: string;
+    };
     /** ProfileUpdate */
     ProfileUpdate: {
       /** Full Name */
       full_name: string;
       /** City */
       city: string;
+    };
+    /** ProviderContact */
+    ProviderContact: {
+      /** Full Name */
+      full_name: string;
+      /** Email */
+      email: string;
+      /** Phone */
+      phone: string;
+    };
+    /** ProviderDetailsRequest */
+    ProviderDetailsRequest: {
+      /** Display Name */
+      display_name: string;
+      /** Title */
+      title: string;
+      /** Bio */
+      bio: string;
+      /** Years Experience */
+      years_experience: number;
+      /** City */
+      city: string;
+    };
+    /**
+     * PublicProviderView
+     * @description What customers see. Never the verification note, email or mobile number.
+     */
+    PublicProviderView: {
+      /** Id */
+      id: number;
+      /** Display Name */
+      display_name: string;
+      /** Title */
+      title: string;
+      /** Bio */
+      bio: string;
+      /** Years Experience */
+      years_experience: number;
+      /** City */
+      city: string;
+      /** Verified On */
+      verified_on: string | null;
     };
     /**
      * Role
@@ -477,6 +672,20 @@ export interface components {
       /** Context */
       ctx?: Record<string, never>;
     };
+    /** VerificationRequest */
+    VerificationRequest: {
+      decision: components["schemas"]["Decision"];
+      /**
+       * Note
+       * @default
+       */
+      note: string;
+    };
+    /**
+     * VerificationStatus
+     * @enum {string}
+     */
+    VerificationStatus: "pending" | "verified" | "rejected" | "suspended";
   };
   responses: never;
   parameters: never;
@@ -915,6 +1124,189 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AdminCategoryView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_provider_profile_api_providers_profile_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ProviderDetailsRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OwnProviderView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  become_provider_api_providers_profile_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ProviderDetailsRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OwnProviderView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  read_own_provider_profile_api_providers_me_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OwnProviderView"];
+        };
+      };
+    };
+  };
+  read_provider_api_providers__provider_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        provider_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PublicProviderView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_providers_api_admin_providers_get: {
+    parameters: {
+      query?: {
+        status?: components["schemas"]["VerificationStatus"] | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminProviderView"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  verify_provider_api_admin_providers__provider_id__verify_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        provider_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["VerificationRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminProviderView"];
         };
       };
       /** @description Validation Error */

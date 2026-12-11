@@ -46,8 +46,14 @@ export function useLogOut() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => postJson<void>("/api/auth/logout"),
-    // Even if the session had already ended, the user is logged out now.
-    onSettled: () => queryClient.setQueryData(CURRENT_USER_KEY, null),
+    // Even if the session had already ended, the user is logged out now. Their
+    // cached data goes too, so the next person on this browser never sees it.
+    onSettled: () => {
+      queryClient.setQueryData(CURRENT_USER_KEY, null);
+      queryClient.removeQueries({
+        predicate: (query) => query.queryKey[0] !== CURRENT_USER_KEY[0],
+      });
+    },
   });
 }
 

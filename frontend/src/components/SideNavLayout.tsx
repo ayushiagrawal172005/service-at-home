@@ -1,20 +1,27 @@
 import { NavLink, Outlet } from "react-router";
-import { ACCOUNT_PAGES } from "./accountPages";
+import type { NavPage } from "../app/navigation";
 
-/** The account area: a side menu (tabs on phones) next to the chosen page. */
-export function AccountLayout() {
+interface SideNavLayoutProps {
+  title: string;
+  /** Names the menu for screen readers. */
+  label: string;
+  pages: NavPage[];
+}
+
+/** An area of the app: a side menu (tabs on phones) next to the chosen page. */
+export function SideNavLayout({ title, label, pages }: SideNavLayoutProps) {
   return (
     <div className="flex-1 bg-slate-50">
       <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Your account
+          {title}
         </h1>
         <div className="mt-8 grid gap-6 md:grid-cols-[14rem_1fr] md:gap-10">
           <nav
-            aria-label="Account"
+            aria-label={label}
             className="-mx-4 flex gap-1 overflow-x-auto px-4 md:mx-0 md:flex-col md:px-0"
           >
-            {ACCOUNT_PAGES.map(({ to, label, Icon }) => (
+            {pages.map(({ to, label, Icon }) => (
               <NavLink
                 key={to}
                 to={to}
