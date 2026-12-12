@@ -2,6 +2,7 @@ import { CalendarClock } from "lucide-react";
 import { useState } from "react";
 import { SelectField } from "../../components/ui/SelectField";
 import { TextField } from "../../components/ui/TextField";
+import { formatMoment, toIsoMoment } from "../../lib/dates";
 import { formError } from "../../lib/forms";
 import { formatRupees } from "../../lib/money";
 import { useQuote, type Listing } from "./hooks";
@@ -12,11 +13,9 @@ import { bookingTerms, priceLabel, UNITS } from "./pricing";
 export function PricePanel({ listing }: { listing: Listing }) {
   const [start, setStart] = useState(tomorrowAtTen);
   const [units, setUnits] = useState(listing.min_units);
-  const startsAt = new Date(start);
+  const startsAt = toIsoMoment(start);
   const { data: quote, error } = useQuote(
-    Number.isNaN(startsAt.getTime())
-      ? null
-      : { listing_id: listing.id, starts_at: startsAt.toISOString(), units },
+    startsAt ? { listing_id: listing.id, starts_at: startsAt, units } : null,
   );
   const { amount, per } = priceLabel(listing);
   const problem = formError(error, []);
@@ -69,7 +68,7 @@ export function PricePanel({ listing }: { listing: Listing }) {
             </div>
           </dl>
           <p className="mt-2 text-xs text-slate-500">
-            Until {localTime(quote.ends_at)} · No hidden charges
+            Until {formatMoment(quote.ends_at)} · No hidden charges
           </p>
         </section>
       )}
@@ -100,11 +99,4 @@ function tomorrowAtTen(): string {
   date.setHours(10, 0, 0, 0);
   const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
   return local.toISOString().slice(0, 16);
-}
-
-function localTime(isoTime: string): string {
-  return new Date(isoTime).toLocaleString("en-IN", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
 }

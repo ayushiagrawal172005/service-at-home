@@ -20,6 +20,7 @@ from backend.core.security import PasswordHasher, TokenService
 from backend.modules.auth import router as auth
 from backend.modules.auth.dependencies import BrowserSession
 from backend.modules.auth.rate_limiter import LoginRateLimiter
+from backend.modules.availability import router as availability
 from backend.modules.categories import router as categories
 from backend.modules.listings import router as listings
 from backend.modules.pricing import router as pricing
@@ -49,6 +50,7 @@ def create_app(settings: Settings) -> FastAPI:
     app.include_router(auth.router)
     app.include_router(users.router)
     app.include_router(categories.router)
+    app.include_router(availability.router)  # before providers: see its docstring
     app.include_router(providers.router)
     app.include_router(listings.router)
     app.include_router(pricing.router)

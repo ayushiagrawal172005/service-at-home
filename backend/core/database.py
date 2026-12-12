@@ -2,12 +2,13 @@
 
 from collections.abc import Iterator
 from contextlib import AbstractContextManager
+from datetime import UTC, datetime
 from typing import Annotated
 
 from alembic import command
 from alembic.config import Config
 from fastapi import Depends, Request
-from sqlalchemy import create_engine, text
+from sqlalchemy import DateTime, Dialect, TypeDecorator, create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, registry, sessionmaker
 
@@ -17,6 +18,19 @@ MIGRATIONS_FOLDER = PROJECT_ROOT / "migrations"
 
 # Domain classes are mapped to tables here, so they stay free of database code.
 mapper_registry = registry()
+
+
+class UtcDateTime(TypeDecorator[datetime]):
+    """A moment, saved in UTC. SQLite forgets time zones, so UTC is put back when read."""
+
+    impl = DateTime
+    cache_ok = True
+
+    def process_bind_param(self, value: datetime | None, dialect: Dialect) -> datetime | None:
+        return None if value is None else value.astimezone(UTC).replace(tzinfo=None)
+
+    def process_result_value(self, value: datetime | None, dialect: Dialect) -> datetime | None:
+        return None if value is None else value.replace(tzinfo=UTC)
 
 
 class Database:

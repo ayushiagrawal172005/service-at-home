@@ -2,6 +2,7 @@ import { PackageOpen, Pencil, Plus } from "lucide-react";
 import { Link } from "react-router";
 import { Alert } from "../../components/ui/Alert";
 import { formError } from "../../lib/forms";
+import { HoursReminder } from "../availability/WorkingHours";
 import { useOwnProvider } from "../provider/hooks";
 import {
   settingsOf,
@@ -56,6 +57,7 @@ export function MyListingsPage() {
           Customers will see your services once our team has verified you.
         </Alert>
       )}
+      <HoursReminder />
       <ListingRows />
     </section>
   );

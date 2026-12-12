@@ -277,6 +277,88 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/providers/availability": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read Own Availability
+     * @description Your working hours, booking policy and upcoming blocked periods.
+     */
+    get: operations["read_own_availability_api_providers_availability_get"];
+    /**
+     * Update Availability
+     * @description Replace your whole week of working hours and your booking policy.
+     *     Hours are Indian time; a stretch ending at or before its start runs past midnight.
+     */
+    put: operations["update_availability_api_providers_availability_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/providers/availability/blocks": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Block Time
+     * @description Mark time you are away, such as a holiday. Customers cannot book into it.
+     */
+    post: operations["block_time_api_providers_availability_blocks_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/providers/availability/blocks/{block_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Unblock Time */
+    delete: operations["unblock_time_api_providers_availability_blocks__block_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/providers/{provider_id}/availability": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read Availability
+     * @description A verified provider's working hours and the upcoming times they are away.
+     */
+    get: operations["read_availability_api_providers__provider_id__availability_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/providers/profile": {
     parameters: {
       query?: never;
@@ -564,6 +646,68 @@ export interface components {
       verification_note: string;
       user: components["schemas"]["ProviderContact"];
     };
+    /** AvailabilityUpdate */
+    AvailabilityUpdate: {
+      /** Hours */
+      hours: components["schemas"]["WorkingHoursEntry"][];
+      /**
+       * Min Notice Hours
+       * @default 2
+       */
+      min_notice_hours: number;
+      /**
+       * Max Advance Days
+       * @default 90
+       */
+      max_advance_days: number;
+    };
+    /** AvailabilityView */
+    AvailabilityView: {
+      /** Hours */
+      hours: components["schemas"]["WorkingHoursEntry"][];
+      /** Min Notice Hours */
+      min_notice_hours: number;
+      /** Max Advance Days */
+      max_advance_days: number;
+      /** Blocked */
+      blocked: components["schemas"]["BlockedPeriodView"][];
+    };
+    /** BlockRequest */
+    BlockRequest: {
+      /**
+       * Starts At
+       * Format: date-time
+       */
+      starts_at: string;
+      /**
+       * Ends At
+       * Format: date-time
+       */
+      ends_at: string;
+      /**
+       * Reason
+       * @default
+       */
+      reason: string;
+    };
+    /**
+     * BlockedPeriodView
+     * @description What customers see: when, but not why.
+     */
+    BlockedPeriodView: {
+      /** Id */
+      id: number;
+      /**
+       * Starts At
+       * Format: date-time
+       */
+      starts_at: string;
+      /**
+       * Ends At
+       * Format: date-time
+       */
+      ends_at: string;
+    };
     /** CategorySummary */
     CategorySummary: {
       /** Id */
@@ -734,6 +878,34 @@ export interface components {
       parent_id?: number | null;
       /** Commission Bps */
       commission_bps?: number | null;
+    };
+    /** OwnAvailabilityView */
+    OwnAvailabilityView: {
+      /** Hours */
+      hours: components["schemas"]["WorkingHoursEntry"][];
+      /** Min Notice Hours */
+      min_notice_hours: number;
+      /** Max Advance Days */
+      max_advance_days: number;
+      /** Blocked */
+      blocked: components["schemas"]["OwnBlockedPeriodView"][];
+    };
+    /** OwnBlockedPeriodView */
+    OwnBlockedPeriodView: {
+      /** Id */
+      id: number;
+      /**
+       * Starts At
+       * Format: date-time
+       */
+      starts_at: string;
+      /**
+       * Ends At
+       * Format: date-time
+       */
+      ends_at: string;
+      /** Reason */
+      reason: string;
     };
     /**
      * OwnListingView
@@ -977,6 +1149,21 @@ export interface components {
      * @enum {string}
      */
     VerificationStatus: "pending" | "verified" | "rejected" | "suspended";
+    /** WorkingHoursEntry */
+    WorkingHoursEntry: {
+      /** Weekday */
+      weekday: number;
+      /**
+       * Starts
+       * Format: time
+       */
+      starts: string;
+      /**
+       * Ends
+       * Format: time
+       */
+      ends: string;
+    };
   };
   responses: never;
   parameters: never;
@@ -1415,6 +1602,152 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AdminCategoryView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  read_own_availability_api_providers_availability_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OwnAvailabilityView"];
+        };
+      };
+    };
+  };
+  update_availability_api_providers_availability_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AvailabilityUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OwnAvailabilityView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  block_time_api_providers_availability_blocks_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BlockRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OwnBlockedPeriodView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  unblock_time_api_providers_availability_blocks__block_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        block_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  read_availability_api_providers__provider_id__availability_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        provider_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AvailabilityView"];
         };
       };
       /** @description Validation Error */

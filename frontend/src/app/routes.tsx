@@ -9,6 +9,7 @@ import { AccountSecurityPage } from "../features/auth/AccountSecurityPage";
 import { LogInPage } from "../features/auth/LogInPage";
 import { RequireLogin } from "../features/auth/RequireLogin";
 import { SignUpPage } from "../features/auth/SignUpPage";
+import { AvailabilityPage } from "../features/availability/AvailabilityPage";
 import { CategoryPage } from "../features/catalog/CategoryPage";
 import { HomePage } from "../features/home/HomePage";
 import { ListingFormPage } from "../features/listings/ListingFormPage";
@@ -68,6 +69,7 @@ export const routes: RouteObject[] = [
                   { index: true, element: <Navigate to="profile" replace /> },
                   { path: "profile", element: <ProviderProfilePage /> },
                   { path: "listings", element: <MyListingsPage /> },
+                  { path: "availability", element: <AvailabilityPage /> },
                   { path: "listings/new", element: <ListingFormPage /> },
                   {
                     path: "listings/:listingId/edit",

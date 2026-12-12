@@ -1,6 +1,7 @@
 import {
   BadgeCheck,
   Briefcase,
+  CalendarClock,
   ClipboardList,
   KeyRound,
   LayoutGrid,
@@ -30,6 +31,7 @@ export const PROVIDER_PAGES: NavPage[] = [
     Icon: BadgeCheck,
   },
   { to: "/provider/listings", label: "Your services", Icon: ClipboardList },
+  { to: "/provider/availability", label: "Working hours", Icon: CalendarClock },
 ];
 
 export const ADMIN_PAGES: NavPage[] = [

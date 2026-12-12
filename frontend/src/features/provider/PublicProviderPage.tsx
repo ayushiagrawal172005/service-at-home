@@ -1,5 +1,6 @@
 import { BadgeCheck, Briefcase, CalendarCheck, MapPin } from "lucide-react";
 import { useParams } from "react-router";
+import { WorkingHoursCard } from "../availability/WorkingHours";
 import { useSearch } from "../listings/hooks";
 import { ListingCard } from "../listings/ListingCard";
 import { usePublicProvider } from "./hooks";
@@ -67,6 +68,7 @@ export function PublicProviderPage() {
             </p>
           </section>
         </article>
+        <WorkingHoursCard providerId={provider.id} />
         <ProviderServices providerId={provider.id} />
       </div>
     </div>

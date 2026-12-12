@@ -66,6 +66,9 @@ sah provider setup      # become a provider (asks for your details); an admin ve
 sah provider me         # your provider profile and verification status; `sah provider update` to edit
 sah provider view ID    # a verified provider's public profile and services
 sah provider listings   # your services; `add-listing`, `edit-listing ID` (--paused/--active), `remove-listing ID`
+sah provider hours set  # your working hours per weekday (Indian time) and booking notice; `hours show` to see them
+sah provider block --from "2027-01-10 00:00" --to "2027-01-12 00:00" --reason "Holiday"   # time off; `unblock ID`
+sah availability ID     # when a verified provider works
 ```
 
 Administrators run the platform in the web app (account menu → Admin console) or the CLI:
