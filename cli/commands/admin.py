@@ -10,11 +10,58 @@ from cli.commands.auth import require_login
 from cli.output import console, print_success
 
 ADMIN_CATEGORIES = "/api/admin/categories"
+ADMIN_PROVIDERS = "/api/admin/providers"
 COMMISSION_HELP = "Commission in percent, such as 12.5, or 'default' for the platform rate."
 
 admin_app = typer.Typer(help="Run the platform (administrators only).", no_args_is_help=True)
 category_app = typer.Typer(help="Manage service categories.", no_args_is_help=True)
 admin_app.add_typer(category_app, name="category")
+
+
+@admin_app.command("providers")
+def list_providers(
+    ctx: typer.Context,
+    status: str = typer.Option("pending", help="pending, verified, rejected, suspended or all."),
+) -> None:
+    """Providers to review, oldest first, with their contact details."""
+    require_login(ctx)
+    query = "" if status == "all" else f"?status={status}"
+    providers = ctx.obj.api.get(ADMIN_PROVIDERS + query)
+    if not providers:
+        console.print("No providers found." if status == "all" else f"No {status} providers.")
+        return
+    table = Table("ID", "Provider", "City", "Experience", "Contact", "Status", header_style="bold")
+    for provider in providers:
+        account = provider["user"]
+        table.add_row(
+            str(provider["id"]),
+            f"{provider['display_name']}\n[dim]{provider['title']}[/dim]",
+            provider["city"],
+            f"{provider['years_experience']} years",
+            f"{account['full_name']}\n{account['phone']}\n{account['email']}",
+            provider["status"],
+        )
+    console.print(table)
+
+
+@admin_app.command("verify")
+def verify_provider(
+    ctx: typer.Context,
+    provider_id: int = typer.Argument(..., help="ID from `sah admin providers`."),
+    approve: bool = typer.Option(False, "--approve", help="Approve, or reinstate if suspended."),
+    reject: bool = typer.Option(False, "--reject"),
+    suspend: bool = typer.Option(False, "--suspend", help="Hide a verified provider."),
+    note: str = typer.Option("", help="Shown to the provider; required to reject or suspend."),
+) -> None:
+    """Record your decision after checking a provider's documents."""
+    choices = {"approve": approve, "reject": reject, "suspend": suspend}
+    decisions = [decision for decision, chosen in choices.items() if chosen]
+    if len(decisions) != 1:
+        raise ApiError("Choose one of --approve, --reject or --suspend.")
+    require_login(ctx)
+    body = {"decision": decisions[0], "note": note}
+    provider = ctx.obj.api.put(f"{ADMIN_PROVIDERS}/{provider_id}/verify", body)
+    print_success(f"{provider['display_name']} is now {provider['status']}")
 
 
 @category_app.command("list")

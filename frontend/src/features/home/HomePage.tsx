@@ -273,6 +273,13 @@ function ProviderInvite() {
             Reach customers who need your skills — whether you are a plumber, a
             makeup artist or a yoga instructor.
           </p>
+          <Link
+            to="/provider"
+            className="mt-8 inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-brand-900 shadow-sm transition-colors hover:bg-brand-50"
+          >
+            Become a provider
+            <ArrowRight className="size-4" aria-hidden />
+          </Link>
         </div>
         <ul className="space-y-4">
           {PROVIDER_BENEFITS.map((benefit) => (

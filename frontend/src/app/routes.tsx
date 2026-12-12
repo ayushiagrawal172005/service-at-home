@@ -1,8 +1,9 @@
 import { Navigate, type RouteObject } from "react-router";
-import { AccountLayout } from "../features/account/AccountLayout";
+import { SideNavLayout } from "../components/SideNavLayout";
 import { AddressesPage } from "../features/account/AddressesPage";
 import { ProfilePage } from "../features/account/ProfilePage";
 import { AdminCategoriesPage } from "../features/admin/AdminCategoriesPage";
+import { AdminProvidersPage } from "../features/admin/AdminProvidersPage";
 import { RequireAdmin } from "../features/admin/RequireAdmin";
 import { AccountSecurityPage } from "../features/auth/AccountSecurityPage";
 import { LogInPage } from "../features/auth/LogInPage";
@@ -10,8 +11,11 @@ import { RequireLogin } from "../features/auth/RequireLogin";
 import { SignUpPage } from "../features/auth/SignUpPage";
 import { CategoryPage } from "../features/catalog/CategoryPage";
 import { HomePage } from "../features/home/HomePage";
+import { ProviderProfilePage } from "../features/provider/ProviderProfilePage";
+import { PublicProviderPage } from "../features/provider/PublicProviderPage";
 import { ErrorPage } from "./ErrorPage";
 import { AppLayout } from "./layout/AppLayout";
+import { ACCOUNT_PAGES, ADMIN_PAGES, PROVIDER_PAGES } from "./navigation";
 
 export const routes: RouteObject[] = [
   {
@@ -25,28 +29,61 @@ export const routes: RouteObject[] = [
           { path: "signup", element: <SignUpPage /> },
           { path: "login", element: <LogInPage /> },
           { path: "categories/:slug", element: <CategoryPage /> },
+          { path: "providers/:providerId", element: <PublicProviderPage /> },
           {
             element: <RequireLogin />,
             children: [
               {
-                path: "admin",
-                element: <RequireAdmin />,
-                children: [
-                  {
-                    index: true,
-                    element: <Navigate to="categories" replace />,
-                  },
-                  { path: "categories", element: <AdminCategoriesPage /> },
-                ],
-              },
-              {
                 path: "account",
-                element: <AccountLayout />,
+                element: (
+                  <SideNavLayout
+                    title="Your account"
+                    label="Account"
+                    pages={ACCOUNT_PAGES}
+                  />
+                ),
                 children: [
                   { index: true, element: <Navigate to="profile" replace /> },
                   { path: "profile", element: <ProfilePage /> },
                   { path: "addresses", element: <AddressesPage /> },
                   { path: "security", element: <AccountSecurityPage /> },
+                ],
+              },
+              {
+                path: "provider",
+                element: (
+                  <SideNavLayout
+                    title="Provider area"
+                    label="Provider"
+                    pages={PROVIDER_PAGES}
+                  />
+                ),
+                children: [
+                  { index: true, element: <Navigate to="profile" replace /> },
+                  { path: "profile", element: <ProviderProfilePage /> },
+                ],
+              },
+              {
+                path: "admin",
+                element: <RequireAdmin />,
+                children: [
+                  {
+                    element: (
+                      <SideNavLayout
+                        title="Admin console"
+                        label="Admin"
+                        pages={ADMIN_PAGES}
+                      />
+                    ),
+                    children: [
+                      {
+                        index: true,
+                        element: <Navigate to="providers" replace />,
+                      },
+                      { path: "providers", element: <AdminProvidersPage /> },
+                      { path: "categories", element: <AdminCategoriesPage /> },
+                    ],
+                  },
                 ],
               },
             ],
