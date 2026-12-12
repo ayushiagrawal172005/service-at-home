@@ -1,6 +1,7 @@
 import {
   BadgeCheck,
   Briefcase,
+  ClipboardList,
   KeyRound,
   LayoutGrid,
   MapPin,
@@ -28,6 +29,7 @@ export const PROVIDER_PAGES: NavPage[] = [
     label: "Profile & verification",
     Icon: BadgeCheck,
   },
+  { to: "/provider/listings", label: "Your services", Icon: ClipboardList },
 ];
 
 export const ADMIN_PAGES: NavPage[] = [

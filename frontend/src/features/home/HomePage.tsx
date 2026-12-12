@@ -15,6 +15,7 @@ import {
 import { Link } from "react-router";
 import { categoryLook } from "../catalog/categoryLook";
 import { useCategories, type Category } from "../catalog/hooks";
+import { HeroSearch } from "../listings/SearchBox";
 
 interface Feature {
   icon: LucideIcon;
@@ -103,6 +104,7 @@ function Hero() {
             verified experts near you, see the full price before you book, and
             follow every step.
           </p>
+          <HeroSearch />
           <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-3">
             {TRUST_POINTS.map(({ icon: Icon, label }) => (
               <li

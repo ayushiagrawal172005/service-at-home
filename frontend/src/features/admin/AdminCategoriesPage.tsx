@@ -1,7 +1,8 @@
-import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { Alert } from "../../components/ui/Alert";
 import { Button } from "../../components/ui/Button";
 import { Panel } from "../../components/ui/Panel";
+import { SelectField } from "../../components/ui/SelectField";
 import { TextField } from "../../components/ui/TextField";
 import { fieldError, formError, formValues } from "../../lib/forms";
 import {
@@ -265,33 +266,6 @@ function CommissionField(props: { defaultValue?: string; error?: string }) {
       hint="Leave empty to use the platform default."
       {...props}
     />
-  );
-}
-
-interface SelectFieldProps {
-  label: string;
-  name: string;
-  error?: string;
-  children: ReactNode;
-}
-
-function SelectField({ label, name, error, children }: SelectFieldProps) {
-  const id = useId();
-  return (
-    <div>
-      <label htmlFor={id} className="block text-sm font-medium text-slate-700">
-        {label}
-      </label>
-      <select
-        id={id}
-        name={name}
-        aria-invalid={error ? true : undefined}
-        className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-xs focus:border-brand-500 focus:ring-4 focus:ring-brand-500/20 focus:outline-none"
-      >
-        {children}
-      </select>
-      {error && <p className="mt-1.5 text-sm text-red-600">{error}</p>}
-    </div>
   );
 }
 

@@ -1,4 +1,4 @@
-import { ChevronRight, CircleCheck, Clock } from "lucide-react";
+import { ArrowRight, ChevronRight, CircleCheck } from "lucide-react";
 import { Link, useParams } from "react-router";
 import { categoryLook } from "./categoryLook";
 import { useCategory } from "./hooks";
@@ -49,14 +49,18 @@ export function CategoryPage() {
         </div>
       </section>
       <div className="mx-auto max-w-6xl px-6 py-12">
-        <p className="flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm text-slate-600 ring-1 ring-slate-200">
-          <Clock className="size-4 shrink-0 text-brand-600" aria-hidden />
-          We are verifying the first professionals here. Booking opens as soon
-          as they are approved.
-        </p>
-        <h2 className="mt-10 text-lg font-semibold text-slate-900">
-          Services in this category
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold text-slate-900">
+            Services in this category
+          </h2>
+          <Link
+            to={`/search?category=${category.slug}`}
+            className="inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:text-brand-700"
+          >
+            See all professionals
+            <ArrowRight className="size-4" aria-hidden />
+          </Link>
+        </div>
         {category.subcategories.length === 0 ? (
           <p className="mt-4 text-sm text-slate-500">
             No services have been added here yet.
@@ -64,15 +68,21 @@ export function CategoryPage() {
         ) : (
           <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {category.subcategories.map((service) => (
-              <li
-                key={service.id}
-                className="flex items-center gap-3 rounded-xl bg-white px-4 py-3.5 font-medium text-slate-800 shadow-xs ring-1 ring-slate-200"
-              >
-                <CircleCheck
-                  className="size-5 shrink-0 text-brand-500"
-                  aria-hidden
-                />
-                {service.name}
+              <li key={service.id}>
+                <Link
+                  to={`/search?category=${service.slug}`}
+                  className="flex items-center gap-3 rounded-xl bg-white px-4 py-3.5 font-medium text-slate-800 shadow-xs ring-1 ring-slate-200 transition hover:shadow-md hover:ring-brand-300"
+                >
+                  <CircleCheck
+                    className="size-5 shrink-0 text-brand-500"
+                    aria-hidden
+                  />
+                  <span className="flex-1">{service.name}</span>
+                  <ChevronRight
+                    className="size-4 shrink-0 text-slate-400"
+                    aria-hidden
+                  />
+                </Link>
               </li>
             ))}
           </ul>

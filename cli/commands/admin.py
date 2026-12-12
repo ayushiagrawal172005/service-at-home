@@ -25,8 +25,7 @@ def list_providers(
 ) -> None:
     """Providers to review, oldest first, with their contact details."""
     require_login(ctx)
-    query = "" if status == "all" else f"?status={status}"
-    providers = ctx.obj.api.get(ADMIN_PROVIDERS + query)
+    providers = ctx.obj.api.get(ADMIN_PROVIDERS, {"status": "" if status == "all" else status})
     if not providers:
         console.print("No providers found." if status == "all" else f"No {status} providers.")
         return

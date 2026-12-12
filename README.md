@@ -58,10 +58,13 @@ sah change-password
 sah logout              # logs out on all your devices
 sah profile show        # your details; `sah profile update` to change name or city
 sah address list        # saved addresses; also `sah address add` and `sah address remove ID`
-sah categories          # browse the service categories
+sah categories          # browse the service categories, with their IDs and slugs
+sah search -q fan --city Jaipur   # find services; filter with --category, --type, --min-price, --max-price, --sort
+sah show ID             # one service: price, booking terms and who provides it
 sah provider setup      # become a provider (asks for your details); an admin verifies you first
 sah provider me         # your provider profile and verification status; `sah provider update` to edit
-sah provider view ID    # a verified provider's public profile
+sah provider view ID    # a verified provider's public profile and services
+sah provider listings   # your services; `add-listing`, `edit-listing ID` (--paused/--active), `remove-listing ID`
 ```
 
 Administrators run the platform in the web app (account menu → Admin console) or the CLI:

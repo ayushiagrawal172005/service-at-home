@@ -1,5 +1,7 @@
 import { BadgeCheck, Briefcase, CalendarCheck, MapPin } from "lucide-react";
 import { useParams } from "react-router";
+import { useSearch } from "../listings/hooks";
+import { ListingCard } from "../listings/ListingCard";
 import { usePublicProvider } from "./hooks";
 
 /** What customers see about a verified provider. */
@@ -65,8 +67,25 @@ export function PublicProviderPage() {
             </p>
           </section>
         </article>
+        <ProviderServices providerId={provider.id} />
       </div>
     </div>
+  );
+}
+
+function ProviderServices({ providerId }: { providerId: number }) {
+  const { data: results } = useSearch({ provider_id: providerId });
+
+  if (!results?.items.length) return null;
+  return (
+    <section className="mt-10">
+      <h2 className="text-lg font-semibold text-slate-900">Services offered</h2>
+      <ul className="mt-4 space-y-4">
+        {results.items.map((listing) => (
+          <ListingCard key={listing.id} listing={listing} />
+        ))}
+      </ul>
+    </section>
   );
 }
 

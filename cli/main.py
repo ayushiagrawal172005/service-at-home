@@ -19,6 +19,8 @@ for account_command in (auth.signup, auth.login, auth.logout, auth.whoami, auth.
 app.add_typer(profile.profile_app, name="profile")
 app.add_typer(profile.address_app, name="address")
 app.command()(catalog.categories)
+app.command()(catalog.search)
+app.command()(catalog.show)
 app.add_typer(provider.provider_app, name="provider")
 app.add_typer(admin.admin_app, name="admin")
 

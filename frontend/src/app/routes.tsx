@@ -11,6 +11,10 @@ import { RequireLogin } from "../features/auth/RequireLogin";
 import { SignUpPage } from "../features/auth/SignUpPage";
 import { CategoryPage } from "../features/catalog/CategoryPage";
 import { HomePage } from "../features/home/HomePage";
+import { ListingFormPage } from "../features/listings/ListingFormPage";
+import { ListingPage } from "../features/listings/ListingPage";
+import { MyListingsPage } from "../features/listings/MyListingsPage";
+import { SearchPage } from "../features/listings/SearchPage";
 import { ProviderProfilePage } from "../features/provider/ProviderProfilePage";
 import { PublicProviderPage } from "../features/provider/PublicProviderPage";
 import { ErrorPage } from "./ErrorPage";
@@ -30,6 +34,8 @@ export const routes: RouteObject[] = [
           { path: "login", element: <LogInPage /> },
           { path: "categories/:slug", element: <CategoryPage /> },
           { path: "providers/:providerId", element: <PublicProviderPage /> },
+          { path: "search", element: <SearchPage /> },
+          { path: "services/:listingId", element: <ListingPage /> },
           {
             element: <RequireLogin />,
             children: [
@@ -61,6 +67,12 @@ export const routes: RouteObject[] = [
                 children: [
                   { index: true, element: <Navigate to="profile" replace /> },
                   { path: "profile", element: <ProviderProfilePage /> },
+                  { path: "listings", element: <MyListingsPage /> },
+                  { path: "listings/new", element: <ListingFormPage /> },
+                  {
+                    path: "listings/:listingId/edit",
+                    element: <ListingFormPage />,
+                  },
                 ],
               },
               {

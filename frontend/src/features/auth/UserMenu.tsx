@@ -16,7 +16,7 @@ function GuestLinks() {
     <div className="flex items-center gap-1 text-sm font-semibold whitespace-nowrap">
       <Link
         to="/login"
-        className="rounded-lg px-2.5 py-2 text-slate-700 transition-colors hover:bg-slate-100 sm:px-3"
+        className="rounded-lg px-2 py-2 text-slate-700 transition-colors hover:bg-slate-100 sm:px-3"
       >
         Log in
       </Link>

@@ -378,6 +378,75 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/services": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Search Listings
+     * @description Listings customers can book, 20 per page. `category` is a category's slug.
+     */
+    get: operations["search_listings_api_services_get"];
+    put?: never;
+    /**
+     * Create Listing
+     * @description Offer a service. Customers see it once your provider profile is verified.
+     */
+    post: operations["create_listing_api_services_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/services/mine": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Own Listings
+     * @description Your listings, including paused ones.
+     */
+    get: operations["list_own_listings_api_services_mine_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/services/{listing_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Listing */
+    get: operations["read_listing_api_services__listing_id__get"];
+    /**
+     * Update Listing
+     * @description Change one of your listings, or pause and resume it with `is_active`.
+     */
+    put: operations["update_listing_api_services__listing_id__put"];
+    post?: never;
+    /**
+     * Remove Listing
+     * @description Take a listing off the platform. It is kept, paused, for past bookings.
+     */
+    delete: operations["remove_listing_api_services__listing_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -474,6 +543,15 @@ export interface components {
       verification_note: string;
       user: components["schemas"]["ProviderContact"];
     };
+    /** CategorySummary */
+    CategorySummary: {
+      /** Id */
+      id: number;
+      /** Name */
+      name: string;
+      /** Slug */
+      slug: string;
+    };
     /** CategoryUpdate */
     CategoryUpdate: {
       /** Name */
@@ -533,6 +611,88 @@ export interface components {
        */
       database: "up" | "down";
     };
+    /** ListingRequest */
+    ListingRequest: {
+      /** Category Id */
+      category_id: number;
+      /** Title */
+      title: string;
+      /** Description */
+      description: string;
+      pricing_model: components["schemas"]["PricingModel"];
+      /** Price Paise */
+      price_paise: number;
+      /**
+       * Min Units
+       * @default 1
+       */
+      min_units: number;
+      /**
+       * Max Units
+       * @default 1
+       */
+      max_units: number;
+      /** Duration Minutes */
+      duration_minutes?: number | null;
+      /** City */
+      city: string;
+    };
+    /** ListingUpdate */
+    ListingUpdate: {
+      /** Category Id */
+      category_id: number;
+      /** Title */
+      title: string;
+      /** Description */
+      description: string;
+      pricing_model: components["schemas"]["PricingModel"];
+      /** Price Paise */
+      price_paise: number;
+      /**
+       * Min Units
+       * @default 1
+       */
+      min_units: number;
+      /**
+       * Max Units
+       * @default 1
+       */
+      max_units: number;
+      /** Duration Minutes */
+      duration_minutes?: number | null;
+      /** City */
+      city: string;
+      /**
+       * Is Active
+       * @default true
+       */
+      is_active: boolean;
+    };
+    /**
+     * ListingView
+     * @description What customers see about a listing.
+     */
+    ListingView: {
+      /** Id */
+      id: number;
+      /** Title */
+      title: string;
+      /** Description */
+      description: string;
+      pricing_model: components["schemas"]["PricingModel"];
+      /** Price Paise */
+      price_paise: number;
+      /** Min Units */
+      min_units: number;
+      /** Max Units */
+      max_units: number;
+      /** Duration Minutes */
+      duration_minutes: number | null;
+      /** City */
+      city: string;
+      category: components["schemas"]["CategorySummary"];
+      provider: components["schemas"]["ProviderSummary"];
+    };
     /** LoginRequest */
     LoginRequest: {
       /** Identifier */
@@ -553,6 +713,35 @@ export interface components {
       parent_id?: number | null;
       /** Commission Bps */
       commission_bps?: number | null;
+    };
+    /**
+     * OwnListingView
+     * @description What the provider sees: also whether customers can see it right now.
+     */
+    OwnListingView: {
+      /** Id */
+      id: number;
+      /** Title */
+      title: string;
+      /** Description */
+      description: string;
+      pricing_model: components["schemas"]["PricingModel"];
+      /** Price Paise */
+      price_paise: number;
+      /** Min Units */
+      min_units: number;
+      /** Max Units */
+      max_units: number;
+      /** Duration Minutes */
+      duration_minutes: number | null;
+      /** City */
+      city: string;
+      category: components["schemas"]["CategorySummary"];
+      provider: components["schemas"]["ProviderSummary"];
+      /** Is Active */
+      is_active: boolean;
+      /** Is Visible */
+      is_visible: boolean;
     };
     /**
      * OwnProviderView
@@ -577,6 +766,11 @@ export interface components {
       /** Verification Note */
       verification_note: string;
     };
+    /**
+     * PricingModel
+     * @enum {string}
+     */
+    PricingModel: "hourly" | "daily" | "fixed";
     /** ProfileUpdate */
     ProfileUpdate: {
       /** Full Name */
@@ -606,6 +800,19 @@ export interface components {
       /** City */
       city: string;
     };
+    /** ProviderSummary */
+    ProviderSummary: {
+      /** Id */
+      id: number;
+      /** Display Name */
+      display_name: string;
+      /** Title */
+      title: string;
+      /** Years Experience */
+      years_experience: number;
+      /** Verified On */
+      verified_on: string | null;
+    };
     /**
      * PublicProviderView
      * @description What customers see. Never the verification note, email or mobile number.
@@ -631,6 +838,17 @@ export interface components {
      * @enum {string}
      */
     Role: "customer" | "admin";
+    /** SearchResults */
+    SearchResults: {
+      /** Items */
+      items: components["schemas"]["ListingView"][];
+      /** Total */
+      total: number;
+      /** Page */
+      page: number;
+      /** Pages */
+      pages: number;
+    };
     /** SignUpRequest */
     SignUpRequest: {
       /** Full Name */
@@ -644,6 +862,12 @@ export interface components {
       /** Password */
       password: string;
     };
+    /**
+     * SortOrder
+     * @enum {string}
+     */
+    SortOrder:
+      "recommended" | "price_low" | "price_high" | "experience" | "newest";
     /** UserView */
     UserView: {
       /** Id */
@@ -1308,6 +1532,193 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["AdminProviderView"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  search_listings_api_services_get: {
+    parameters: {
+      query?: {
+        q?: string;
+        category?: string;
+        city?: string;
+        min_price_paise?: number | null;
+        max_price_paise?: number | null;
+        pricing_model?: components["schemas"]["PricingModel"] | null;
+        provider_id?: number | null;
+        sort?: components["schemas"]["SortOrder"];
+        page?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SearchResults"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_listing_api_services_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ListingRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OwnListingView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_own_listings_api_services_mine_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OwnListingView"][];
+        };
+      };
+    };
+  };
+  read_listing_api_services__listing_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        listing_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ListingView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_listing_api_services__listing_id__put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        listing_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ListingUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OwnListingView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  remove_listing_api_services__listing_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        listing_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Validation Error */
       422: {

@@ -1,7 +1,12 @@
-import { CircleAlert, CircleCheck } from "lucide-react";
+import { CircleAlert, CircleCheck, Info } from "lucide-react";
 import type { ReactNode } from "react";
 
 const TONES = {
+  notice: {
+    role: "note",
+    Icon: Info,
+    colours: "bg-amber-50 text-amber-800 ring-amber-200",
+  },
   error: {
     role: "alert",
     Icon: CircleAlert,

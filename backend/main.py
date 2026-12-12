@@ -21,6 +21,7 @@ from backend.modules.auth import router as auth
 from backend.modules.auth.dependencies import BrowserSession
 from backend.modules.auth.rate_limiter import LoginRateLimiter
 from backend.modules.categories import router as categories
+from backend.modules.listings import router as listings
 from backend.modules.providers import router as providers
 from backend.modules.users import router as users
 
@@ -48,6 +49,7 @@ def create_app(settings: Settings) -> FastAPI:
     app.include_router(users.router)
     app.include_router(categories.router)
     app.include_router(providers.router)
+    app.include_router(listings.router)
     return app
 
 
