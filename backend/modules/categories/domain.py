@@ -11,6 +11,7 @@ class CommissionRate:
     """The platform's share of a booking, in basis points (100 = 1%)."""
 
     MAX_BASIS_POINTS = 5000
+    PLATFORM_DEFAULT_BASIS_POINTS = 1000  # 10%, for categories without their own rate
 
     def __init__(self, basis_points: int) -> None:
         if not 0 <= basis_points <= self.MAX_BASIS_POINTS:
@@ -82,6 +83,14 @@ class Category:
         self.slug = slugify(details.name)
         self.description = details.description
         self.commission_bps = details.commission.basis_points if details.commission else None
+
+    def effective_commission(self) -> CommissionRate:
+        """Its own rate, else its parent category's, else the platform default (PRD 6.4)."""
+        if self.commission_bps is not None:
+            return CommissionRate(self.commission_bps)
+        if self.parent is not None:
+            return self.parent.effective_commission()
+        return CommissionRate(CommissionRate.PLATFORM_DEFAULT_BASIS_POINTS)
 
     def move_to(self, sort_order: int) -> None:
         if not 0 <= sort_order <= 999:

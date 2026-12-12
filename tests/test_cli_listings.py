@@ -3,6 +3,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
+from cli.api_client import ApiError
 from cli.commands.catalog import duration_text, rupees
 from cli.session_store import SessionStore
 from tests.conftest import SIGN_UP_ANSWERS, RunCli
@@ -78,6 +79,27 @@ def test_a_provider_edits_and_removes_a_service(
     results = provider("search").output
     assert "₹300 / hour" in results
     assert "Ceiling fan installation" not in results
+
+
+def test_a_customer_sees_the_price_before_booking(
+    provider: RunCli, client: TestClient, admin_headers: dict[str, str]
+) -> None:
+    approve(client, admin_headers)
+    provider(
+        "provider", "add-listing", "--category", "2", "--title", "Electrician by the hour",
+        "--description", "Any electrical repair, billed by the hour.", "--type", "hourly",
+        "--price", "250", "--min", "2", "--max", "6", "--city", "Jaipur",
+    )  # fmt: skip
+
+    priced = provider("quote", "2", "--start", "2026-12-20 10:00", "--units", "3")
+    too_long = provider("quote", "2", "--start", "2026-12-20 10:00", "--units", "8")
+
+    assert "3 hours × ₹250" in priced.output
+    assert "Total" in priced.output
+    assert "₹750" in priced.output
+    assert "20 Dec 2026, 10:00 AM to 20 Dec 2026, 01:00 PM" in priced.output
+    assert isinstance(too_long.exception, ApiError)
+    assert str(too_long.exception) == "Book between 2 and 6 hours."
 
 
 def test_prices_are_written_the_indian_way() -> None:

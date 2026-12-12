@@ -4,7 +4,8 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { vi } from "vitest";
 import { routes } from "../app/routes";
 
-type Reply = () => Response;
+/** Answers one request; it may read what the app sent. */
+type Reply = (request?: RequestInit) => Response;
 
 export const AYESHA = {
   id: 1,
@@ -49,7 +50,7 @@ export function fakeApi(replies: Record<string, Reply> = {}) {
   const allReplies = { ...DEFAULT_REPLIES, ...replies };
   const fetchMock = vi.fn((path: string, init?: RequestInit) => {
     const reply = allReplies[`${init?.method ?? "GET"} ${path}`];
-    return Promise.resolve(reply ? reply() : apiError(404, "Not found"));
+    return Promise.resolve(reply ? reply(init) : apiError(404, "Not found"));
   });
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;

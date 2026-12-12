@@ -93,14 +93,51 @@ test("customers search by keyword and city, then filter by price", async () => {
   );
 });
 
-test("a service page shows its price and who provides it", async () => {
-  fakeApi({ "GET /api/services/11": () => Response.json(FAN_INSTALLATION) });
-  visit("/services/11");
+/** A fake quote for an hourly service at ₹250 an hour, for the hours the app asked for. */
+function hourlyQuote(request?: RequestInit) {
+  const { units, starts_at } = JSON.parse(String(request?.body)) as {
+    units: number;
+    starts_at: string;
+  };
+  return Response.json({
+    units,
+    unit_price_paise: 25000,
+    lines: [{ label: `${units} hours × ₹250`, amount_paise: units * 25000 }],
+    total_paise: units * 25000,
+    starts_at,
+    ends_at: starts_at,
+  });
+}
 
-  expect(
-    await screen.findByRole("heading", { name: "Ceiling fan installation" }),
-  ).toBeInTheDocument();
-  expect(screen.getByText("for the job")).toBeInTheDocument();
+test("a service page shows the full price for the chosen hours", async () => {
+  const fetchMock = fakeApi({
+    "GET /api/services/12": () =>
+      Response.json({
+        ...FAN_INSTALLATION,
+        id: 12,
+        title: "Electrician by the hour",
+        pricing_model: "hourly",
+        price_paise: 25000,
+        min_units: 2,
+        max_units: 6,
+        duration_minutes: null,
+      }),
+    "POST /api/bookings/quote": hourlyQuote,
+  });
+  visit("/services/12");
+
+  expect(await screen.findByText("2 hours × ₹250")).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("How many hours"), {
+    target: { value: "5" },
+  });
+
+  expect(await screen.findByText("5 hours × ₹250")).toBeInTheDocument();
+  const breakdown = screen.getByRole("region", { name: "Price breakdown" });
+  expect(breakdown).toHaveTextContent("Total₹1,250");
+  expect(sentBody(fetchMock, "/api/bookings/quote")).toMatchObject({
+    listing_id: 12,
+    units: 2,
+  });
   expect(screen.getByRole("link", { name: "View profile" })).toHaveAttribute(
     "href",
     "/providers/5",

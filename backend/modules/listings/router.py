@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, Response, status
 from backend.core.database import DbSession
 from backend.modules.auth.dependencies import CurrentUser
 from backend.modules.categories.repository import CategoryRepository
-from backend.modules.listings.domain import PricingModel, SearchCriteria, SortOrder
+from backend.modules.listings.domain import SearchCriteria, SortOrder
 from backend.modules.listings.repository import ListingRepository
 from backend.modules.listings.schemas import (
     ListingRequest,
@@ -20,6 +20,7 @@ from backend.modules.listings.schemas import (
     SearchResults,
 )
 from backend.modules.listings.service import ListingService
+from backend.modules.pricing.strategies import PricingModel
 from backend.modules.providers.repository import ProviderRepository
 
 router = APIRouter(tags=["services"])

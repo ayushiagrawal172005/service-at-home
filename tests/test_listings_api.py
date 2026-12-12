@@ -232,3 +232,66 @@ def test_limits_that_do_not_fit_are_explained(
 
     assert response.status_code == 422
     assert error_of(response)["field"] == "max_units"
+
+
+def listing_id_of(client: TestClient, title: str) -> int:
+    found = client.get("/api/services").json()["items"]
+    return next(item["id"] for item in found if item["title"] == title)
+
+
+def test_anyone_can_see_the_full_price_before_booking(
+    client: TestClient, market: dict[str, str]
+) -> None:
+    client.cookies.clear()
+    response = client.post(
+        "/api/bookings/quote",
+        json={
+            "listing_id": listing_id_of(client, "Home nurse by the hour"),
+            "starts_at": "2026-12-20T10:00:00+05:30",
+            "units": 12,
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "units": 12,
+        "unit_price_paise": 25000,
+        "lines": [{"label": "12 hours × ₹250", "amount_paise": 300000}],
+        "total_paise": 300000,
+        "starts_at": "2026-12-20T10:00:00+05:30",
+        "ends_at": "2026-12-20T22:00:00+05:30",
+    }
+
+
+@pytest.mark.parametrize(
+    ("changes", "field"),
+    [
+        ({"units": 13}, "units"),
+        ({"starts_at": "2026-12-20T10:00:00"}, "starts_at"),  # a time without its time zone
+    ],
+)
+def test_a_quote_that_cannot_be_booked_is_refused(
+    client: TestClient, market: dict[str, str], changes: dict[str, Any], field: str
+) -> None:
+    request = {
+        "listing_id": listing_id_of(client, "Home nurse by the hour"),
+        "starts_at": "2026-12-20T10:00:00+05:30",
+        "units": 4,
+    }
+
+    response = client.post("/api/bookings/quote", json=request | changes)
+
+    assert response.status_code == 422
+    assert error_of(response)["field"] == field
+
+
+def test_a_hidden_listing_cannot_be_quoted(client: TestClient, categories: dict[str, int]) -> None:
+    headers, _ = new_provider(client, "Ravi Electricals", "9811111111")
+    listing_id = create(client, headers, fan_installation(categories["electricians"]))
+
+    response = client.post(
+        "/api/bookings/quote",
+        json={"listing_id": listing_id, "starts_at": "2026-12-20T10:00:00+05:30"},
+    )
+
+    assert response.status_code == 404

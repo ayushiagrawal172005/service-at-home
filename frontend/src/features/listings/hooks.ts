@@ -13,6 +13,8 @@ export type OwnListing = Schemas["OwnListingView"];
 export type ListingSettings = Schemas["ListingUpdate"];
 export type PricingModel = Schemas["PricingModel"];
 export type SortOrder = Schemas["SortOrder"];
+export type Quote = Schemas["QuoteView"];
+type QuoteRequest = Schemas["QuoteRequest"];
 
 /** Search filters as the API names them; empty ones are left out. */
 export interface SearchFilters {
@@ -54,6 +56,18 @@ export function useOwnListings() {
   return useQuery({
     queryKey: [...LISTINGS_KEY, "mine"],
     queryFn: () => getJson<OwnListing[]>(`${SERVICES_PATH}/mine`),
+  });
+}
+
+/** The server's price breakdown for a booking; nothing is asked until `request` is set. */
+export function useQuote(request: QuoteRequest | null) {
+  return useQuery({
+    queryKey: ["quote", request],
+    queryFn: () => postJson<Quote>("/api/bookings/quote", request),
+    enabled: request !== null,
+    // Keeps showing the last price while a new one loads, so the panel does not flicker.
+    placeholderData: keepPreviousData,
+    retry: false,
   });
 }
 

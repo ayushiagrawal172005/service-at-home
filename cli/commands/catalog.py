@@ -1,5 +1,6 @@
-"""Browsing the catalogue: `sah categories`, `sah search` and `sah show`."""
+"""Browsing the catalogue: `sah categories`, `sah search`, `sah show` and `sah quote`."""
 
+from datetime import datetime
 from typing import Any
 
 import typer
@@ -92,6 +93,42 @@ def show(
     )
     table.add_row("About", listing["description"])
     console.print(table)
+    console.print(
+        f'[dim]Price for your dates: sah quote {listing["id"]} --start "YYYY-MM-DD HH:MM"'
+        f" --units {listing['min_units']}[/dim]"
+    )
+
+
+def quote(
+    ctx: typer.Context,
+    listing_id: int = typer.Argument(..., help="ID from `sah search`."),
+    start: datetime = typer.Option(
+        ..., formats=["%Y-%m-%d %H:%M"], help='Your local time, such as "2026-12-20 10:00".'
+    ),
+    units: int = typer.Option(1, help="Hours or days to book; a fixed-price job is 1."),
+) -> None:
+    """The full price of a booking, without booking (no login needed)."""
+    request = {
+        "listing_id": listing_id,
+        "starts_at": start.astimezone().isoformat(),
+        "units": units,
+    }
+    breakdown = ctx.obj.api.post("/api/bookings/quote", request)
+    table = Table.grid(padding=(0, 3))
+    table.add_column()
+    table.add_column(justify="right")
+    for line in breakdown["lines"]:
+        table.add_row(line["label"], rupees(line["amount_paise"]))
+    table.add_row("[bold]Total[/bold]", f"[bold]{rupees(breakdown['total_paise'])}[/bold]")
+    console.print(table)
+    console.print(
+        f"[dim]{local_time(breakdown['starts_at'])} to {local_time(breakdown['ends_at'])}[/dim]"
+    )
+
+
+def local_time(iso_time: str) -> str:
+    """20 Dec 2026, 10:00 AM in this computer's time zone."""
+    return datetime.fromisoformat(iso_time).astimezone().strftime("%d %b %Y, %I:%M %p")
 
 
 def paise(rupees: float) -> int:

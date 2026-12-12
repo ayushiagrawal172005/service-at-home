@@ -61,6 +61,7 @@ sah address list        # saved addresses; also `sah address add` and `sah addre
 sah categories          # browse the service categories, with their IDs and slugs
 sah search -q fan --city Jaipur   # find services; filter with --category, --type, --min-price, --max-price, --sort
 sah show ID             # one service: price, booking terms and who provides it
+sah quote ID --start "2026-12-20 10:00" --units 4   # the full price for your time, without booking
 sah provider setup      # become a provider (asks for your details); an admin verifies you first
 sah provider me         # your provider profile and verification status; `sah provider update` to edit
 sah provider view ID    # a verified provider's public profile and services

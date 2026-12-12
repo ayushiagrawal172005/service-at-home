@@ -1,13 +1,8 @@
-import {
-  BadgeCheck,
-  CalendarClock,
-  ChevronRight,
-  Clock,
-  MapPin,
-} from "lucide-react";
+import { BadgeCheck, ChevronRight, Clock, MapPin } from "lucide-react";
 import { Link, useParams } from "react-router";
 import { useListing } from "./hooks";
-import { bookingTerms, priceLabel } from "./pricing";
+import { PricePanel } from "./PricePanel";
+import { bookingTerms } from "./pricing";
 
 /** Everything a customer needs to decide on one service. */
 export function ListingPage() {
@@ -22,7 +17,6 @@ export function ListingPage() {
     );
   }
 
-  const { amount, per } = priceLabel(listing);
   const { provider, category } = listing;
   return (
     <div className="flex-1 bg-slate-50">
@@ -88,29 +82,7 @@ export function ListingPage() {
               </Link>
             </section>
           </article>
-          <aside className="self-start rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 lg:sticky lg:top-24">
-            <p>
-              <span className="text-3xl font-bold text-slate-900">
-                {amount}
-              </span>{" "}
-              <span className="text-slate-500">{per}</span>
-            </p>
-            <p className="mt-2 text-sm text-slate-600">
-              {bookingTerms(listing)}
-            </p>
-            <button
-              type="button"
-              disabled
-              className="mt-6 w-full rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white opacity-60"
-            >
-              Request booking
-            </button>
-            <p className="mt-3 flex items-start gap-2 text-xs text-slate-500">
-              <CalendarClock className="size-4 shrink-0" aria-hidden />
-              Online booking opens soon. You will see the full price before you
-              confirm.
-            </p>
-          </aside>
+          <PricePanel listing={listing} />
         </div>
       </div>
     </div>

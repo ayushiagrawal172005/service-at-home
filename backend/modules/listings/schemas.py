@@ -4,7 +4,8 @@ from datetime import date
 
 from pydantic import BaseModel, ConfigDict
 
-from backend.modules.listings.domain import ListingDetails, PricingModel
+from backend.modules.listings.domain import ListingDetails
+from backend.modules.pricing.strategies import PricingModel
 
 
 class ListingRequest(BaseModel):

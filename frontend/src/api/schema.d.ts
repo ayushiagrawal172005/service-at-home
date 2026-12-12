@@ -447,6 +447,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/bookings/quote": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Quote Booking
+     * @description The full price of booking a service for this many hours, days or jobs.
+     *     `units` is 1 for a fixed-price job. No login needed: prices are public.
+     */
+    post: operations["quote_booking_api_bookings_quote_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -766,6 +787,13 @@ export interface components {
       /** Verification Note */
       verification_note: string;
     };
+    /** PriceLineView */
+    PriceLineView: {
+      /** Label */
+      label: string;
+      /** Amount Paise */
+      amount_paise: number;
+    };
     /**
      * PricingModel
      * @enum {string}
@@ -832,6 +860,45 @@ export interface components {
       city: string;
       /** Verified On */
       verified_on: string | null;
+    };
+    /** QuoteRequest */
+    QuoteRequest: {
+      /** Listing Id */
+      listing_id: number;
+      /**
+       * Starts At
+       * Format: date-time
+       */
+      starts_at: string;
+      /**
+       * Units
+       * @default 1
+       */
+      units: number;
+    };
+    /**
+     * QuoteView
+     * @description What the customer pays. The platform's commission is not shown to customers.
+     */
+    QuoteView: {
+      /** Units */
+      units: number;
+      /** Unit Price Paise */
+      unit_price_paise: number;
+      /** Lines */
+      lines: components["schemas"]["PriceLineView"][];
+      /** Total Paise */
+      total_paise: number;
+      /**
+       * Starts At
+       * Format: date-time
+       */
+      starts_at: string;
+      /**
+       * Ends At
+       * Format: date-time
+       */
+      ends_at: string;
     };
     /**
      * Role
@@ -1719,6 +1786,39 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  quote_booking_api_bookings_quote_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["QuoteRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["QuoteView"];
+        };
       };
       /** @description Validation Error */
       422: {

@@ -5,7 +5,8 @@ from sqlalchemy.orm import relationship
 
 from backend.core.database import mapper_registry
 from backend.modules.categories.domain import Category
-from backend.modules.listings.domain import Listing, PricingModel
+from backend.modules.listings.domain import Listing
+from backend.modules.pricing.strategies import PricingModel
 from backend.modules.providers.domain import ProviderProfile
 
 listings_table = Table(

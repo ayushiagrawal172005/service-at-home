@@ -1,49 +1,19 @@
 """Services that providers offer, and how customers search for them. Plain Python."""
 
 from dataclasses import dataclass
+from datetime import datetime
 from enum import StrEnum
 from typing import ClassVar
 
 from backend.core.errors import InvalidInputError
 from backend.core.text import clean_text
 from backend.modules.categories.domain import Category
+from backend.modules.pricing.quote import PriceLine, PriceQuote
+from backend.modules.pricing.strategies import BookingLimits, PricingModel, strategy_for
 from backend.modules.providers.domain import ProviderProfile
 from backend.modules.users.domain import User
 
 MAX_PRICE_PAISE = 10_00_000 * 100  # ₹10 lakh
-
-
-class PricingModel(StrEnum):
-    HOURLY = "hourly"
-    DAILY = "daily"
-    FIXED = "fixed"
-
-
-MAX_UNITS = {PricingModel.HOURLY: 24, PricingModel.DAILY: 30, PricingModel.FIXED: 1}
-
-
-@dataclass(frozen=True)
-class BookingLimits:
-    """How many hours or days a customer may book at once. A fixed-price job is one unit."""
-
-    min_units: int
-    max_units: int
-
-    @classmethod
-    def create(cls, model: PricingModel, min_units: int, max_units: int) -> "BookingLimits":
-        if model == PricingModel.FIXED:
-            return cls(1, 1)
-        most = MAX_UNITS[model]
-        if not 1 <= min_units <= most:
-            raise InvalidInputError(f"Enter a minimum between 1 and {most}.", field="min_units")
-        if not min_units <= max_units <= most:
-            raise InvalidInputError(
-                f"Enter a maximum between {min_units} and {most}.", field="max_units"
-            )
-        return cls(min_units, max_units)
-
-    def allows(self, units: int) -> bool:
-        return self.min_units <= units <= self.max_units
 
 
 @dataclass(frozen=True)
@@ -73,27 +43,16 @@ class ListingDetails:
     ) -> "ListingDetails":
         if not 100 <= price_paise <= MAX_PRICE_PAISE:
             raise InvalidInputError("Enter a price between ₹1 and ₹10,00,000.", field="price_paise")
+        strategy = strategy_for(pricing_model)
         return cls(
             title=clean_text(title, "title", max_length=100, min_length=5),
             description=clean_text(description, "description", max_length=2000, min_length=20),
             pricing_model=pricing_model,
             price_paise=price_paise,
-            limits=BookingLimits.create(pricing_model, min_units, max_units),
-            duration_minutes=_job_duration(pricing_model, duration_minutes),
+            limits=strategy.booking_limits(min_units, max_units),
+            duration_minutes=strategy.job_duration(duration_minutes),
             city=clean_text(city, "city", max_length=60),
         )
-
-
-def _job_duration(model: PricingModel, duration_minutes: int | None) -> int | None:
-    """How long a fixed-price job blocks the calendar; hourly and daily bookings set their own."""
-    if model != PricingModel.FIXED:
-        return None
-    if duration_minutes is None or not 15 <= duration_minutes <= 24 * 60:
-        raise InvalidInputError(
-            "Enter how long the job takes, between 15 minutes and 24 hours.",
-            field="duration_minutes",
-        )
-    return duration_minutes
 
 
 class Listing:
@@ -132,6 +91,21 @@ class Listing:
         self.max_units = details.limits.max_units
         self.duration_minutes = details.duration_minutes
         self.city = details.city
+
+    def quote(self, starts_at: datetime, units: int) -> PriceQuote:
+        """The full price of booking this many hours, days or jobs from `starts_at`."""
+        strategy = strategy_for(self.pricing_model)
+        if not self.limits.allows(units):
+            raise InvalidInputError(strategy.limits_message(self.limits), field="units")
+        base = PriceLine(strategy.base_label(units, self.price_paise), units * self.price_paise)
+        return PriceQuote(
+            units=units,
+            unit_price_paise=self.price_paise,
+            lines=(base,),
+            commission_bps=self.category.effective_commission().basis_points,
+            starts_at=starts_at,
+            ends_at=starts_at + strategy.duration(units, self.duration_minutes),
+        )
 
     def activate(self) -> None:
         self.is_active = True

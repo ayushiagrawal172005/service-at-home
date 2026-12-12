@@ -1,9 +1,12 @@
-"""Use cases for providers managing their listings and customers finding them."""
+"""Use cases for providers managing their listings and customers finding and pricing them."""
+
+from datetime import datetime
 
 from backend.core.errors import NotFoundError, PermissionDeniedError
 from backend.modules.categories.repository import CategoryRepository
 from backend.modules.listings.domain import Listing, ListingDetails, SearchCriteria
 from backend.modules.listings.repository import NOT_FOUND, ListingRepository
+from backend.modules.pricing.quote import PriceQuote
 from backend.modules.providers.domain import ProviderProfile
 from backend.modules.providers.repository import ProviderRepository
 from backend.modules.users.domain import User
@@ -59,6 +62,9 @@ class ListingService:
 
     def search(self, criteria: SearchCriteria) -> tuple[list[Listing], int]:
         return self._listings.search(criteria)
+
+    def quote(self, listing_id: int, starts_at: datetime, units: int) -> PriceQuote:
+        return self.visible(listing_id).quote(starts_at, units)
 
     def _provider_of(self, user: User) -> ProviderProfile:
         provider = self._providers.find_by_user(user.id)

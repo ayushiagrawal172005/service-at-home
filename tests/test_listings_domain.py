@@ -2,13 +2,8 @@ import pytest
 
 from backend.core.errors import InvalidInputError
 from backend.modules.categories.domain import Category, CategoryDetails
-from backend.modules.listings.domain import (
-    BookingLimits,
-    Listing,
-    ListingDetails,
-    PricingModel,
-    SearchCriteria,
-)
+from backend.modules.listings.domain import Listing, ListingDetails, SearchCriteria
+from backend.modules.pricing.strategies import PricingModel
 from backend.modules.providers.domain import ProviderDetails, ProviderProfile
 from backend.modules.users.domain import AccountDetails, User
 
@@ -48,37 +43,6 @@ def verified_provider() -> ProviderProfile:
 
 def category(name: str = "Electricians") -> Category:
     return Category(CategoryDetails.create(name=name, description="", commission_bps=None), 1)
-
-
-def test_hourly_limits_are_kept_as_given() -> None:
-    limits = BookingLimits.create(PricingModel.HOURLY, 4, 12)
-
-    assert limits.allows(4)
-    assert limits.allows(12)
-    assert not limits.allows(3)
-    assert not limits.allows(13)
-
-
-def test_a_fixed_price_job_is_always_one_unit() -> None:
-    assert BookingLimits.create(PricingModel.FIXED, 3, 9) == BookingLimits(1, 1)
-
-
-@pytest.mark.parametrize(
-    ("model", "min_units", "max_units", "field"),
-    [
-        (PricingModel.HOURLY, 0, 4, "min_units"),
-        (PricingModel.HOURLY, 6, 4, "max_units"),
-        (PricingModel.HOURLY, 1, 25, "max_units"),
-        (PricingModel.DAILY, 1, 31, "max_units"),
-    ],
-)
-def test_limits_outside_what_makes_sense_are_refused(
-    model: PricingModel, min_units: int, max_units: int, field: str
-) -> None:
-    with pytest.raises(InvalidInputError) as problem:
-        BookingLimits.create(model, min_units, max_units)
-
-    assert problem.value.field == field
 
 
 @pytest.mark.parametrize(
