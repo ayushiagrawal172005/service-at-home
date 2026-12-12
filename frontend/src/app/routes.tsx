@@ -2,8 +2,12 @@ import { Navigate, type RouteObject } from "react-router";
 import { SideNavLayout } from "../components/SideNavLayout";
 import { AddressesPage } from "../features/account/AddressesPage";
 import { ProfilePage } from "../features/account/ProfilePage";
+import { AdminAuditLogPage } from "../features/admin/AdminAuditLogPage";
+import { AdminBookingsPage } from "../features/admin/AdminBookingsPage";
 import { AdminCategoriesPage } from "../features/admin/AdminCategoriesPage";
+import { AdminDashboardPage } from "../features/admin/AdminDashboardPage";
 import { AdminProvidersPage } from "../features/admin/AdminProvidersPage";
+import { AdminUsersPage } from "../features/admin/AdminUsersPage";
 import { RequireAdmin } from "../features/admin/RequireAdmin";
 import { AccountSecurityPage } from "../features/auth/AccountSecurityPage";
 import { LogInPage } from "../features/auth/LogInPage";
@@ -103,10 +107,14 @@ export const routes: RouteObject[] = [
                     children: [
                       {
                         index: true,
-                        element: <Navigate to="providers" replace />,
+                        element: <Navigate to="dashboard" replace />,
                       },
+                      { path: "dashboard", element: <AdminDashboardPage /> },
+                      { path: "users", element: <AdminUsersPage /> },
+                      { path: "bookings", element: <AdminBookingsPage /> },
                       { path: "providers", element: <AdminProvidersPage /> },
                       { path: "categories", element: <AdminCategoriesPage /> },
+                      { path: "audit-log", element: <AdminAuditLogPage /> },
                     ],
                   },
                 ],

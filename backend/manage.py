@@ -11,7 +11,6 @@ from backend.modules.auth.rate_limiter import LoginRateLimiter
 from backend.modules.auth.service import AuthService
 from backend.modules.categories.repository import CategoryRepository
 from backend.modules.categories.seed_data import load_catalogue
-from backend.modules.categories.service import CategoryService
 from backend.modules.users.domain import AccountDetails, NewPassword
 from backend.modules.users.repository import UserRepository
 
@@ -40,7 +39,7 @@ def seed_categories() -> None:
     """Load the starting service categories into an empty catalogue."""
     database = Database(Settings.from_environment().database_url)
     with database.transaction() as session:
-        loaded = load_catalogue(CategoryService(CategoryRepository(session)))
+        loaded = load_catalogue(CategoryRepository(session))
     if loaded:
         typer.secho("✔ Service categories loaded", fg="green")
     else:

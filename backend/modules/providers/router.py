@@ -5,6 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, status
 
 from backend.core.database import DbSession
+from backend.modules.admin.audit_log import AuditLog
 from backend.modules.auth.dependencies import CurrentAdmin, CurrentUser
 from backend.modules.providers.domain import ProviderDetails, VerificationStatus
 from backend.modules.providers.repository import ProviderRepository
@@ -26,7 +27,7 @@ def get_provider_service(session: DbSession) -> ProviderService:
 
 
 def get_verification_service(session: DbSession) -> VerificationService:
-    return VerificationService(ProviderRepository(session))
+    return VerificationService(ProviderRepository(session), AuditLog(session))
 
 
 ProviderServiceDep = Annotated[ProviderService, Depends(get_provider_service)]
@@ -84,5 +85,5 @@ def verify_provider(
     verification: VerificationServiceDep,
 ) -> AdminProviderView:
     """Approve, reject or suspend a provider. Rejecting or suspending needs a note."""
-    provider = verification.decide(provider_id, body.decision, body.note)
+    provider = verification.decide(admin, provider_id, body.decision, body.note)
     return AdminProviderView.model_validate(provider)

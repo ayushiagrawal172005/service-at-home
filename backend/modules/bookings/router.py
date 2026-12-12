@@ -5,6 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query, status
 
 from backend.core.database import DbSession
+from backend.modules.admin.audit_log import AuditLog
 from backend.modules.auth.dependencies import CurrentUser
 from backend.modules.availability.repository import AvailabilityRepository
 from backend.modules.bookings.conflict_checker import ConflictChecker
@@ -25,6 +26,7 @@ def get_booking_service(session: DbSession) -> BookingService:
         ProviderRepository(session),
         AvailabilityRepository(session),
         ConflictChecker(session),
+        AuditLog(session),
     )
 
 

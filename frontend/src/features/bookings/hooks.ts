@@ -6,6 +6,8 @@ type Schemas = components["schemas"];
 export type Booking = Schemas["BookingView"];
 export type BookingStatus = Schemas["BookingStatus"];
 export type BookingAction = Schemas["Action"];
+/** Who someone is to a booking: its customer, its provider or an admin. */
+export type Party = Schemas["Party"];
 /** Bookings you made, or bookings customers made with you. */
 export type Side = Schemas["Side"];
 

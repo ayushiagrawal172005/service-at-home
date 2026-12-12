@@ -34,8 +34,8 @@ class BookingEventView(BaseModel):
 
 
 class BookingView(BaseModel):
-    """A booking as one person sees it. Only the provider and administrators see the
-    provider's earning; `actions` are what this person can do now."""
+    """A booking as one person sees it: `viewer` is who they are to it. Only the provider
+    and administrators see the provider's earning; `actions` are what they can do now."""
 
     id: int
     status: BookingStatus
@@ -55,10 +55,12 @@ class BookingView(BaseModel):
     provider: ProviderSummary
     events: list[BookingEventView]
     actions: list[Action]
+    viewer: Party
 
     @classmethod
     def of(cls, booking: Booking, viewer: User) -> Self:
-        sees_earning = booking.party_of(viewer) in (Party.PROVIDER, Party.ADMIN)
+        party = booking.party_of(viewer)
+        assert party is not None  # outsiders never reach a view
         return cls(
             id=booking.id,
             status=booking.status,
@@ -71,11 +73,14 @@ class BookingView(BaseModel):
             unit_price_paise=booking.unit_price_paise,
             price_lines=[PriceLineView.model_validate(line) for line in booking.price_lines],
             total_paise=booking.total_paise,
-            provider_earning_paise=booking.provider_earning_paise if sees_earning else None,
+            provider_earning_paise=(
+                None if party is Party.CUSTOMER else booking.provider_earning_paise
+            ),
             address_text=booking.address_text,
             notes=booking.notes,
             customer_name=booking.customer.full_name,
             provider=ProviderSummary.model_validate(booking.provider),
             events=[BookingEventView.model_validate(event) for event in booking.events],
             actions=booking.actions_for(viewer),
+            viewer=party,
         )

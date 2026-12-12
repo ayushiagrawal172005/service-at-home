@@ -42,7 +42,7 @@ export function MyBookingsPage() {
               bookings={bookings.filter(
                 (booking) => !status || booking.status === status,
               )}
-              asProvider={false}
+              emptyText="Services you book will appear here."
             />
           </>
         )}

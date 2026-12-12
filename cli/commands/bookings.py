@@ -102,7 +102,7 @@ def bookings(
             str(booking["id"]),
             f"{booking['service_title']}\n[dim]{who}[/dim]",
             local_time(booking["starts_at"]),
-            _status_label(booking["status"]),
+            status_label(booking["status"]),
             rupees(amount),
         )
     console.print(table)
@@ -151,7 +151,7 @@ def _print_booking(booking: dict[str, Any]) -> None:
     table = Table.grid(padding=(0, 2))
     table.add_column(style="dim")
     table.add_column()
-    table.add_row("Booking", f"[bold]#{booking['id']}[/bold]  {_status_label(booking['status'])}")
+    table.add_row("Booking", f"[bold]#{booking['id']}[/bold]  {status_label(booking['status'])}")
     table.add_row("Service", booking["service_title"])
     table.add_row("Provider", booking["provider"]["display_name"])
     table.add_row("Customer", booking["customer_name"])
@@ -180,6 +180,6 @@ def _status_text(status: str) -> str:
     return status.replace("_", " ")
 
 
-def _status_label(status: str) -> str:
+def status_label(status: str) -> str:
     style = STATUS_STYLES[status]
     return f"[{style}]{_status_text(status).capitalize()}[/{style}]"

@@ -7,10 +7,23 @@ from rich.table import Table
 
 from cli.api_client import ApiError
 from cli.commands.auth import require_login
+from cli.commands.bookings import status_label
+from cli.commands.catalog import local_time, rupees
 from cli.output import console, print_success
 
 ADMIN_CATEGORIES = "/api/admin/categories"
 ADMIN_PROVIDERS = "/api/admin/providers"
+ADMIN_USERS = "/api/admin/users"
+AUDIT_ACTIONS = {
+    "provider.approve": "Approved provider",
+    "provider.reject": "Rejected provider",
+    "provider.suspend": "Suspended provider",
+    "category.create": "Added category",
+    "category.update": "Changed category",
+    "user.suspend": "Suspended account",
+    "user.activate": "Activated account",
+    "booking.cancel": "Cancelled booking",
+}
 COMMISSION_HELP = "Commission in percent, such as 12.5, or 'default' for the platform rate."
 
 admin_app = typer.Typer(help="Run the platform (administrators only).", no_args_is_help=True)
@@ -61,6 +74,123 @@ def verify_provider(
     body = {"decision": decisions[0], "note": note}
     provider = ctx.obj.api.put(f"{ADMIN_PROVIDERS}/{provider_id}/verify", body)
     print_success(f"{provider['display_name']} is now {provider['status']}")
+
+
+@admin_app.command("dashboard")
+def dashboard(ctx: typer.Context) -> None:
+    """Platform figures: accounts, providers, services, bookings and money."""
+    require_login(ctx)
+    figures = ctx.obj.api.get("/api/admin/dashboard")
+    table = Table.grid(padding=(0, 3))
+    table.add_column(style="dim")
+    table.add_column(justify="right")
+    table.add_row("Accounts", str(figures["users"]))
+    table.add_row("Providers", str(figures["providers"]))
+    table.add_row("  verified", str(figures["verified_providers"]))
+    table.add_row("  waiting for review", str(figures["pending_verifications"]))
+    table.add_row("Live services", str(figures["live_listings"]))
+    for status, count in figures["bookings_by_status"].items():
+        table.add_row(f"Bookings {status.replace('_', ' ')}", str(count))
+    table.add_row("Completed bookings value", rupees(figures["completed_value_paise"]))
+    table.add_row("Commission earned", f"[bold]{rupees(figures['commission_paise'])}[/bold]")
+    console.print(table)
+
+
+@admin_app.command("users")
+def list_users(
+    ctx: typer.Context,
+    search: str = typer.Option("", "--search", "-q", help="Part of a name, email or mobile."),
+    role: str = typer.Option("", help="provider or admin; everyone when left out."),
+) -> None:
+    """Find accounts, newest first (up to 50)."""
+    require_login(ctx)
+    accounts = ctx.obj.api.get(ADMIN_USERS, {"q": search, "role": role or None})
+    if not accounts:
+        console.print("No accounts match.")
+        return
+    table = Table("ID", "Name", "Contact", "Roles", "Status", header_style="bold")
+    for account in accounts:
+        roles = ["admin"] if account["is_admin"] else []
+        if account["provider_status"]:
+            roles.append(f"provider ({account['provider_status']})")
+        table.add_row(
+            str(account["id"]),
+            account["full_name"],
+            f"{account['email']}\n{account['phone']}",
+            ", ".join(roles) or "customer",
+            "[green]Active[/green]" if account["is_active"] else "[red]Suspended[/red]",
+        )
+    console.print(table)
+
+
+@admin_app.command("suspend")
+def suspend_user(
+    ctx: typer.Context,
+    user_id: int = typer.Argument(..., help="ID from `sah admin users`."),
+    reason: str = typer.Option("", help="Kept in the audit log."),
+) -> None:
+    """Log someone out everywhere and keep them out; their services are hidden."""
+    require_login(ctx)
+    account = ctx.obj.api.put(f"{ADMIN_USERS}/{user_id}/suspend", {"reason": reason})
+    print_success(f"{account['full_name']} is suspended.")
+
+
+@admin_app.command("activate")
+def activate_user(
+    ctx: typer.Context,
+    user_id: int = typer.Argument(..., help="ID from `sah admin users`."),
+    reason: str = typer.Option("", help="Kept in the audit log."),
+) -> None:
+    """Let a suspended account log in again."""
+    require_login(ctx)
+    account = ctx.obj.api.put(f"{ADMIN_USERS}/{user_id}/activate", {"reason": reason})
+    print_success(f"{account['full_name']} is active again.")
+
+
+@admin_app.command("bookings")
+def list_bookings(
+    ctx: typer.Context,
+    status: str = typer.Option(
+        "", help="pending, accepted, in_progress, completed, rejected or cancelled."
+    ),
+) -> None:
+    """Every booking on the platform, latest first."""
+    require_login(ctx)
+    found = ctx.obj.api.get("/api/admin/bookings", {"status": status or None})
+    if not found:
+        console.print("No bookings found.")
+        return
+    table = Table("ID", "Service", "When", "Status", "Total", header_style="bold")
+    for booking in found:
+        people = f"{booking['customer_name']} → {booking['provider']['display_name']}"
+        table.add_row(
+            str(booking["id"]),
+            f"{booking['service_title']}\n[dim]{people}[/dim]",
+            local_time(booking["starts_at"]),
+            status_label(booking["status"]),
+            rupees(booking["total_paise"]),
+        )
+    console.print(table)
+    console.print("[dim]Details: sah booking show ID · cancel with: sah booking cancel ID[/dim]")
+
+
+@admin_app.command("audit-log")
+def audit_log(ctx: typer.Context) -> None:
+    """The latest 100 admin actions, newest first."""
+    require_login(ctx)
+    entries = ctx.obj.api.get("/api/admin/audit-log")
+    if not entries:
+        console.print("No admin actions yet.")
+        return
+    table = Table("When", "Admin", "Action", "Details", header_style="bold")
+    for entry in entries:
+        table.add_row(
+            local_time(entry["at"]),
+            entry["admin_name"],
+            AUDIT_ACTIONS[entry["action"]],
+            entry["details"],
+        )
+    console.print(table)
 
 
 @category_app.command("list")

@@ -1,6 +1,6 @@
 import pytest
 
-from backend.core.errors import InvalidInputError, NotFoundError
+from backend.core.errors import ConflictError, InvalidInputError, NotFoundError
 from backend.modules.users.domain import (
     AccountDetails,
     AddressDetails,
@@ -128,3 +128,24 @@ def test_changing_the_password_ends_existing_sessions() -> None:
 
     assert not user.is_session_current(old_version)
     assert user.password_hash == "new-hash"
+
+
+def test_suspending_ends_sessions_until_the_account_is_activated() -> None:
+    user = new_user()
+
+    user.suspend()
+    suspended = (user.is_active, user.is_session_current(1))
+    user.activate()
+
+    assert suspended == (False, False)
+    assert user.is_active
+
+
+def test_an_account_is_suspended_or_activated_only_once() -> None:
+    user = new_user()
+
+    with pytest.raises(ConflictError):
+        user.activate()
+    user.suspend()
+    with pytest.raises(ConflictError):
+        user.suspend()

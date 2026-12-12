@@ -16,6 +16,7 @@ users_table = Table(
     Column("city", String(60), nullable=False),
     Column("password_hash", String(60), nullable=False),
     Column("is_admin", Boolean, nullable=False),
+    Column("is_active", Boolean, nullable=False),
     Column("session_version", Integer, nullable=False),
 )
 

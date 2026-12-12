@@ -4,10 +4,12 @@ from datetime import UTC, datetime
 from enum import StrEnum
 
 from backend.core.errors import NotFoundError, PermissionDeniedError
+from backend.modules.admin.audit_log import AuditLog, with_note
+from backend.modules.admin.domain import AuditAction
 from backend.modules.availability.domain import ensure_available
 from backend.modules.availability.repository import AvailabilityRepository
 from backend.modules.bookings.conflict_checker import ConflictChecker
-from backend.modules.bookings.domain import NOT_FOUND, Action, Booking, BookingStatus
+from backend.modules.bookings.domain import NOT_FOUND, Action, Booking, BookingStatus, Party
 from backend.modules.bookings.repository import BookingRepository
 from backend.modules.listings.repository import ListingRepository
 from backend.modules.pricing.strategies import strategy_for
@@ -30,12 +32,14 @@ class BookingService:
         providers: ProviderRepository,
         availability: AvailabilityRepository,
         conflicts: ConflictChecker,
+        audit: AuditLog,
     ) -> None:
         self._bookings = bookings
         self._listings = listings
         self._providers = providers
         self._availability = availability
         self._conflicts = conflicts
+        self._audit = audit
 
     def request(
         self,
@@ -68,6 +72,10 @@ class BookingService:
         self._bookings.save(booking)
         return booking
 
+    def everyone(self, status: BookingStatus | None) -> list[Booking]:
+        """Every booking on the platform, for administrators."""
+        return self._bookings.everyone(status)
+
     def view(self, user: User, booking_id: int) -> Booking:
         """Only the customer, the provider and administrators see a booking."""
         booking = self._bookings.get(booking_id)
@@ -90,4 +98,7 @@ class BookingService:
             # Another request for this time may have been accepted since this one arrived.
             self._conflicts.ensure_free(booking.provider.id, booking.slot, ignoring_id=booking.id)
         self._bookings.save(booking)
+        if booking.events[-1].party is Party.ADMIN:
+            details = with_note(f"#{booking.id} {booking.service_title}", reason)
+            self._audit.record(user, AuditAction.CANCEL_BOOKING, booking.id, details)
         return booking

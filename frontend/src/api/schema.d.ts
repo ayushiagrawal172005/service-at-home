@@ -612,6 +612,123 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/admin/dashboard": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read Dashboard
+     * @description Platform figures. Money is from completed bookings.
+     */
+    get: operations["read_dashboard_api_admin_dashboard_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/users": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Search Users
+     * @description Up to 50 accounts, newest first, matching a name, email or mobile number.
+     */
+    get: operations["search_users_api_admin_users_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/users/{user_id}/suspend": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Suspend User
+     * @description Log someone out everywhere and keep them out; their services are hidden.
+     */
+    put: operations["suspend_user_api_admin_users__user_id__suspend_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/users/{user_id}/activate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Activate User */
+    put: operations["activate_user_api_admin_users__user_id__activate_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/bookings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List All Bookings
+     * @description Every booking on the platform, latest start first.
+     */
+    get: operations["list_all_bookings_api_admin_bookings_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/audit-log": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read Audit Log
+     * @description The latest 100 admin actions, newest first.
+     */
+    get: operations["read_audit_log_api_admin_audit_log_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -626,6 +743,14 @@ export interface components {
        * @constant
        */
       token_type: "bearer";
+    };
+    /** AccountChange */
+    AccountChange: {
+      /**
+       * Reason
+       * @default
+       */
+      reason: string;
     };
     /**
      * Action
@@ -720,6 +845,59 @@ export interface components {
       /** Verification Note */
       verification_note: string;
       user: components["schemas"]["ProviderContact"];
+    };
+    /** AdminUserView */
+    AdminUserView: {
+      /** Id */
+      id: number;
+      /** Full Name */
+      full_name: string;
+      /** Email */
+      email: string;
+      /** Phone */
+      phone: string;
+      /** City */
+      city: string;
+      /** Is Admin */
+      is_admin: boolean;
+      /** Is Active */
+      is_active: boolean;
+      /** Provider Id */
+      provider_id: number | null;
+      provider_status: components["schemas"]["VerificationStatus"] | null;
+    };
+    /**
+     * AuditAction
+     * @description Each value starts with the kind of thing it acts on.
+     * @enum {string}
+     */
+    AuditAction:
+      | "provider.approve"
+      | "provider.reject"
+      | "provider.suspend"
+      | "category.create"
+      | "category.update"
+      | "user.suspend"
+      | "user.activate"
+      | "booking.cancel";
+    /** AuditEntryView */
+    AuditEntryView: {
+      /** Id */
+      id: number;
+      /** Admin Name */
+      admin_name: string;
+      action: components["schemas"]["AuditAction"];
+      /** Target Type */
+      target_type: string;
+      /** Target Id */
+      target_id: number;
+      /** Details */
+      details: string;
+      /**
+       * At
+       * Format: date-time
+       */
+      at: string;
     };
     /** AvailabilityUpdate */
     AvailabilityUpdate: {
@@ -831,8 +1009,8 @@ export interface components {
       | "cancelled";
     /**
      * BookingView
-     * @description A booking as one person sees it. Only the provider and administrators see the
-     *     provider's earning; `actions` are what this person can do now.
+     * @description A booking as one person sees it: `viewer` is who they are to it. Only the provider
+     *     and administrators see the provider's earning; `actions` are what they can do now.
      */
     BookingView: {
       /** Id */
@@ -874,6 +1052,7 @@ export interface components {
       events: components["schemas"]["BookingEventView"][];
       /** Actions */
       actions: components["schemas"]["Action"][];
+      viewer: components["schemas"]["Party"];
     };
     /** CategorySummary */
     CategorySummary: {
@@ -919,6 +1098,27 @@ export interface components {
       current_password: string;
       /** New Password */
       new_password: string;
+    };
+    /** DashboardView */
+    DashboardView: {
+      /** Users */
+      users: number;
+      /** Providers */
+      providers: number;
+      /** Verified Providers */
+      verified_providers: number;
+      /** Pending Verifications */
+      pending_verifications: number;
+      /** Live Listings */
+      live_listings: number;
+      /** Bookings By Status */
+      bookings_by_status: {
+        [key: string]: number;
+      };
+      /** Completed Value Paise */
+      completed_value_paise: number;
+      /** Commission Paise */
+      commission_paise: number;
     };
     /**
      * Decision
@@ -1250,6 +1450,12 @@ export interface components {
      * @enum {string}
      */
     Role: "customer" | "admin";
+    /**
+     * RoleFilter
+     * @description Every account is a customer, so only these narrow a search.
+     * @enum {string}
+     */
+    RoleFilter: "provider" | "admin";
     /** SearchResults */
     SearchResults: {
       /** Items */
@@ -2471,6 +2677,179 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  read_dashboard_api_admin_dashboard_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DashboardView"];
+        };
+      };
+    };
+  };
+  search_users_api_admin_users_get: {
+    parameters: {
+      query?: {
+        q?: string;
+        role?: components["schemas"]["RoleFilter"] | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminUserView"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  suspend_user_api_admin_users__user_id__suspend_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        user_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        "application/json": components["schemas"]["AccountChange"] | null;
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminUserView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  activate_user_api_admin_users__user_id__activate_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        user_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        "application/json": components["schemas"]["AccountChange"] | null;
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminUserView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_all_bookings_api_admin_bookings_get: {
+    parameters: {
+      query?: {
+        status?: components["schemas"]["BookingStatus"] | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BookingView"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  read_audit_log_api_admin_audit_log_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AuditEntryView"][];
         };
       };
     };

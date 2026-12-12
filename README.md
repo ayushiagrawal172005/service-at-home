@@ -77,6 +77,11 @@ sah booking show ID     # one booking with its history; then `accept`, `reject`,
 Administrators run the platform in the web app (account menu → Admin console) or the CLI:
 
 ```powershell
+sah admin dashboard                                       # platform figures: accounts, providers, bookings, money
+sah admin users -q ravi --role provider                   # find accounts by name, email or mobile
+sah admin suspend 7 --reason "why"                        # log someone out and keep them out; `activate 7` lets them back
+sah admin bookings --status pending                       # every booking; cancel one with `sah booking cancel ID`
+sah admin audit-log                                       # the latest 100 admin actions
 sah admin providers                                       # providers waiting for verification (--status all for everyone)
 sah admin verify 3 --approve                              # or --reject / --suspend with --note "why"; the provider sees the note
 sah admin category list                                   # every category, with IDs and commission

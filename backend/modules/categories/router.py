@@ -5,6 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, status
 
 from backend.core.database import DbSession
+from backend.modules.admin.audit_log import AuditLog
 from backend.modules.auth.dependencies import CurrentAdmin
 from backend.modules.categories.domain import CategoryDetails
 from backend.modules.categories.repository import CategoryRepository
@@ -20,7 +21,7 @@ router = APIRouter(tags=["categories"])
 
 
 def get_category_service(session: DbSession) -> CategoryService:
-    return CategoryService(CategoryRepository(session))
+    return CategoryService(CategoryRepository(session), AuditLog(session))
 
 
 CategoryServiceDep = Annotated[CategoryService, Depends(get_category_service)]
@@ -53,7 +54,7 @@ def create_category(
     details = CategoryDetails.create(
         name=body.name, description=body.description, commission_bps=body.commission_bps
     )
-    return AdminCategoryView.of(categories.create(details, body.parent_id))
+    return AdminCategoryView.of(categories.create(admin, details, body.parent_id))
 
 
 @router.put("/api/admin/categories/{category_id}")
@@ -65,4 +66,4 @@ def update_category(
         name=body.name, description=body.description, commission_bps=body.commission_bps
     )
     changes = CategoryChanges(details, sort_order=body.sort_order, is_active=body.is_active)
-    return AdminCategoryView.of(categories.update(category_id, changes))
+    return AdminCategoryView.of(categories.update(admin, category_id, changes))
