@@ -1,6 +1,7 @@
 import {
   BadgeCheck,
   Briefcase,
+  CalendarCheck,
   CalendarClock,
   ClipboardList,
   KeyRound,
@@ -30,6 +31,7 @@ export const PROVIDER_PAGES: NavPage[] = [
     label: "Profile & verification",
     Icon: BadgeCheck,
   },
+  { to: "/provider/bookings", label: "Bookings", Icon: CalendarCheck },
   { to: "/provider/listings", label: "Your services", Icon: ClipboardList },
   { to: "/provider/availability", label: "Working hours", Icon: CalendarClock },
 ];
@@ -40,6 +42,12 @@ export const ADMIN_PAGES: NavPage[] = [
 ];
 
 /** Links in the header's account menu to the other areas. */
+export const MY_BOOKINGS: NavPage = {
+  to: "/bookings",
+  label: "My bookings",
+  Icon: CalendarCheck,
+};
+
 export const PROVIDER_AREA: NavPage = {
   to: "/provider",
   label: "Provider area",

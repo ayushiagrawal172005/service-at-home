@@ -143,8 +143,8 @@ test("a service page shows the full price for the chosen hours", async () => {
     "/providers/5",
   );
   expect(
-    screen.getByRole("button", { name: "Request booking" }),
-  ).toBeDisabled();
+    screen.getByRole("link", { name: "Request booking" }).getAttribute("href"),
+  ).toMatch(/^\/services\/12\/book\?start=.+&units=5$/);
 });
 
 test("a provider adds a fixed-price service", async () => {

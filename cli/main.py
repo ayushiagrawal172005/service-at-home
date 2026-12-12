@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import typer
 
 from cli.api_client import ApiClient, ApiError
-from cli.commands import admin, auth, availability, catalog, profile, provider
+from cli.commands import admin, auth, availability, bookings, catalog, profile, provider
 from cli.output import console, print_error, print_success, print_warning
 from cli.session_store import SessionStore
 
@@ -23,6 +23,9 @@ app.command()(catalog.search)
 app.command()(catalog.show)
 app.command()(catalog.quote)
 app.command()(availability.availability)
+app.command()(bookings.book)
+app.command()(bookings.bookings)
+app.add_typer(bookings.booking_app, name="booking")
 provider.provider_app.add_typer(availability.hours_app, name="hours")
 provider.provider_app.command("block")(availability.block_time)
 provider.provider_app.command("unblock")(availability.unblock_time)

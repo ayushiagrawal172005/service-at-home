@@ -119,6 +119,11 @@ class Address:
         self.state = details.state
         self.pincode = details.pincode.value
 
+    def one_line(self) -> str:
+        """How a booking keeps the address, such as "Flat 4, MG Road, Jaipur, Rajasthan 302001"."""
+        lines = ", ".join(part for part in (self.line1, self.line2, self.city) if part)
+        return f"{lines}, {self.state} {self.pincode}"
+
 
 @dataclass(frozen=True)
 class AccountDetails:
@@ -180,9 +185,9 @@ class User:
         return address
 
     def remove_address(self, address_id: int) -> None:
-        self.addresses.remove(self._own_address(address_id))
+        self.addresses.remove(self.address(address_id))
 
-    def _own_address(self, address_id: int) -> Address:
+    def address(self, address_id: int) -> Address:
         # Someone else's address is "not found", so its existence is not revealed.
         for address in self.addresses:
             if address.id == address_id:

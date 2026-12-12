@@ -33,6 +33,8 @@ class BookingLimits:
 class PricingStrategy(ABC):
     max_units: ClassVar[int]
     unit_names: ClassVar[tuple[str, str]]  # singular and plural
+    # Whole-day bookings need every day to be a working day, not one stretch of hours.
+    books_whole_days: ClassVar[bool] = False
 
     def booking_limits(self, min_units: int, max_units: int) -> BookingLimits:
         most = self.max_units
@@ -77,6 +79,7 @@ class HourlyPricing(PricingStrategy):
 class DailyPricing(PricingStrategy):
     max_units = 30
     unit_names = ("day", "days")
+    books_whole_days = True
 
     def duration(self, units: int, job_minutes: int | None) -> timedelta:
         return timedelta(days=units)

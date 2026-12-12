@@ -15,7 +15,9 @@ export function RequireLogin() {
     );
   }
   if (!user) {
-    const redirect: LogInRedirect = { from: location.pathname };
+    const redirect: LogInRedirect = {
+      from: location.pathname + location.search,
+    };
     return <Navigate to="/login" state={redirect} replace />;
   }
   return <Outlet />;

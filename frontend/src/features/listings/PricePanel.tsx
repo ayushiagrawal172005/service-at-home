@@ -1,12 +1,13 @@
 import { CalendarClock } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router";
 import { SelectField } from "../../components/ui/SelectField";
 import { TextField } from "../../components/ui/TextField";
-import { formatMoment, toIsoMoment } from "../../lib/dates";
+import { formatMoment, toIsoMoment, tomorrowAtTen } from "../../lib/dates";
 import { formError } from "../../lib/forms";
-import { formatRupees } from "../../lib/money";
 import { useQuote, type Listing } from "./hooks";
-import { bookingTerms, priceLabel, UNITS } from "./pricing";
+import { PriceBreakdown } from "./PriceBreakdown";
+import { bookingTerms, priceLabel, unitChoices, UNITS } from "./pricing";
 
 /** The price box beside a service: the customer picks a time and length and sees the
  * server's full breakdown. The browser never calculates a price itself. */
@@ -19,6 +20,10 @@ export function PricePanel({ listing }: { listing: Listing }) {
   );
   const { amount, per } = priceLabel(listing);
   const problem = formError(error, []);
+  const bookingLink = `/services/${listing.id}/book?${new URLSearchParams({
+    start,
+    units: String(units),
+  })}`;
 
   return (
     <aside className="self-start rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 lg:sticky lg:top-24">
@@ -52,51 +57,22 @@ export function PricePanel({ listing }: { listing: Listing }) {
       </div>
       {problem && <p className="mt-4 text-sm text-red-600">{problem}</p>}
       {quote && !problem && (
-        <section aria-label="Price breakdown" className="mt-5 text-sm">
-          <dl className="space-y-2">
-            {quote.lines.map((line) => (
-              <div key={line.label} className="flex justify-between gap-4">
-                <dt className="text-slate-600">{line.label}</dt>
-                <dd className="text-slate-900">
-                  {formatRupees(line.amount_paise)}
-                </dd>
-              </div>
-            ))}
-            <div className="flex justify-between gap-4 border-t border-slate-200 pt-3 text-base font-semibold text-slate-900">
-              <dt>Total</dt>
-              <dd>{formatRupees(quote.total_paise)}</dd>
-            </div>
-          </dl>
-          <p className="mt-2 text-xs text-slate-500">
+        <div className="mt-5">
+          <PriceBreakdown lines={quote.lines} totalPaise={quote.total_paise}>
             Until {formatMoment(quote.ends_at)} · No hidden charges
-          </p>
-        </section>
+          </PriceBreakdown>
+        </div>
       )}
-      <button
-        type="button"
-        disabled
-        className="mt-6 w-full rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white opacity-60"
+      <Link
+        to={bookingLink}
+        className="mt-6 block w-full rounded-lg bg-brand-600 px-4 py-2.5 text-center text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-700"
       >
         Request booking
-      </button>
+      </Link>
       <p className="mt-3 flex items-start gap-2 text-xs text-slate-500">
         <CalendarClock className="size-4 shrink-0" aria-hidden />
-        Online booking opens soon.
+        The provider confirms your request before it is final.
       </p>
     </aside>
   );
-}
-
-function unitChoices(listing: Listing): number[] {
-  const count = listing.max_units - listing.min_units + 1;
-  return Array.from({ length: count }, (_, index) => listing.min_units + index);
-}
-
-/** Tomorrow at 10 am, in the form a datetime-local field expects ("2026-12-20T10:00"). */
-function tomorrowAtTen(): string {
-  const date = new Date();
-  date.setDate(date.getDate() + 1);
-  date.setHours(10, 0, 0, 0);
-  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
-  return local.toISOString().slice(0, 16);
 }

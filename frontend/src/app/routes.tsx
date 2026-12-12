@@ -10,6 +10,10 @@ import { LogInPage } from "../features/auth/LogInPage";
 import { RequireLogin } from "../features/auth/RequireLogin";
 import { SignUpPage } from "../features/auth/SignUpPage";
 import { AvailabilityPage } from "../features/availability/AvailabilityPage";
+import { BookingFormPage } from "../features/bookings/BookingFormPage";
+import { BookingPage } from "../features/bookings/BookingPage";
+import { MyBookingsPage } from "../features/bookings/MyBookingsPage";
+import { ProviderBookingsPage } from "../features/bookings/ProviderBookingsPage";
 import { CategoryPage } from "../features/catalog/CategoryPage";
 import { HomePage } from "../features/home/HomePage";
 import { ListingFormPage } from "../features/listings/ListingFormPage";
@@ -41,6 +45,12 @@ export const routes: RouteObject[] = [
             element: <RequireLogin />,
             children: [
               {
+                path: "services/:listingId/book",
+                element: <BookingFormPage />,
+              },
+              { path: "bookings", element: <MyBookingsPage /> },
+              { path: "bookings/:bookingId", element: <BookingPage /> },
+              {
                 path: "account",
                 element: (
                   <SideNavLayout
@@ -68,6 +78,7 @@ export const routes: RouteObject[] = [
                 children: [
                   { index: true, element: <Navigate to="profile" replace /> },
                   { path: "profile", element: <ProviderProfilePage /> },
+                  { path: "bookings", element: <ProviderBookingsPage /> },
                   { path: "listings", element: <MyListingsPage /> },
                   { path: "availability", element: <AvailabilityPage /> },
                   { path: "listings/new", element: <ListingFormPage /> },
