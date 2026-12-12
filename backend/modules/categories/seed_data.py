@@ -1,7 +1,7 @@
 """The starting catalogue from the PRD, loaded once into an empty database."""
 
-from backend.modules.categories.domain import CategoryDetails
-from backend.modules.categories.service import CategoryService
+from backend.modules.categories.domain import Category, CategoryDetails
+from backend.modules.categories.repository import CategoryRepository
 
 CATALOGUE: list[tuple[str, str, list[str]]] = [
     (
@@ -50,14 +50,16 @@ CATALOGUE: list[tuple[str, str, list[str]]] = [
 ]  # fmt: skip
 
 
-def load_catalogue(categories: CategoryService) -> bool:
-    """Loads the catalogue only when there are no categories yet; says whether it did."""
-    if categories.full_tree():
+def load_catalogue(categories: CategoryRepository) -> bool:
+    """Loads the catalogue only when there are no categories yet; says whether it did.
+    A setup step, not an admin's action, so it is not in the audit log."""
+    if categories.top_level():
         return False
-    for name, description, subcategory_names in CATALOGUE:
-        category = categories.create(details(name, description))
+    for order, (name, description, subcategory_names) in enumerate(CATALOGUE, start=1):
+        category = Category(details(name, description), sort_order=order)
         for subcategory_name in subcategory_names:
-            categories.create(details(subcategory_name), parent_id=category.id)
+            category.add_subcategory(details(subcategory_name))
+        categories.save(category)
     return True
 
 

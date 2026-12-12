@@ -6,11 +6,13 @@ from sqlalchemy import ColumnElement, Select, func, or_, select
 from sqlalchemy.orm import Session
 
 from backend.core.errors import NotFoundError
+from backend.core.text import escape_like
 from backend.modules.categories.mapping import categories_table
 from backend.modules.listings.domain import Listing, SearchCriteria, SortOrder
 from backend.modules.listings.mapping import listings_table
 from backend.modules.providers.domain import VerificationStatus
 from backend.modules.providers.mapping import provider_profiles_table
+from backend.modules.users.mapping import users_table
 
 NOT_FOUND = "This service was not found."
 
@@ -53,7 +55,7 @@ class ListingRepository:
     def search(self, criteria: SearchCriteria) -> tuple[list[Listing], int]:
         """One page of matching listings customers can see, and how many match in all."""
         query = _matching(criteria)
-        total = self._session.scalar(select(func.count()).select_from(query.subquery())) or 0
+        total = self._count(query)
         page = (
             query.order_by(*SORTING[criteria.sort])
             .offset((criteria.page - 1) * criteria.PAGE_SIZE)
@@ -61,22 +63,31 @@ class ListingRepository:
         )
         return list(self._session.scalars(page)), total
 
+    def count_visible(self) -> int:
+        """How many listings customers can see right now."""
+        return self._count(_matching(SearchCriteria()))
+
+    def _count(self, query: Select[Listing]) -> int:
+        return self._session.scalar(select(func.count()).select_from(query.subquery())) or 0
+
 
 def _matching(criteria: SearchCriteria) -> Select[Listing]:
     query = (
         select(Listing)
         .join(provider_profiles_table, provider.id == listing.provider_id)
+        .join(users_table, users_table.c.id == provider.user_id)
         .join(categories_table, category.id == listing.category_id)
         .outerjoin(parent_categories_table, parent.id == category.parent_id)
         .where(
             listing.is_active,
             provider.status == VerificationStatus.VERIFIED,
+            users_table.c.is_active,  # a suspended account's services are hidden
             category.is_active,
             or_(parent.id.is_(None), parent.is_active),
         )
     )
     if keyword := criteria.keyword.strip():
-        pattern = f"%{_escape_like(keyword)}%"
+        pattern = f"%{escape_like(keyword)}%"
         query = query.where(
             or_(
                 listing.title.ilike(pattern, escape="\\"),
@@ -99,8 +110,3 @@ def _matching(criteria: SearchCriteria) -> Select[Listing]:
     if criteria.provider_id is not None:
         query = query.where(listing.provider_id == criteria.provider_id)
     return query
-
-
-def _escape_like(text: str) -> str:
-    """Searching for "50%" should find "50%", not treat % as a wildcard."""
-    return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")

@@ -1,6 +1,6 @@
 """The only place that queries saved bookings."""
 
-from sqlalchemy import ColumnElement, select
+from sqlalchemy import ColumnElement, select, true
 from sqlalchemy.orm import Session
 
 from backend.core.errors import NotFoundError
@@ -27,6 +27,9 @@ class BookingRepository:
 
     def for_provider(self, provider_id: int, status: BookingStatus | None) -> list[Booking]:
         return self._list(bookings_table.c.provider_id == provider_id, status)
+
+    def everyone(self, status: BookingStatus | None) -> list[Booking]:
+        return self._list(true(), status)
 
     def _list(self, whose: ColumnElement[bool], status: BookingStatus | None) -> list[Booking]:
         """Latest start first."""

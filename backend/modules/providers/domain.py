@@ -59,7 +59,7 @@ class ProviderProfile:
 
     @property
     def is_bookable(self) -> bool:
-        return self.status == VerificationStatus.VERIFIED
+        return self.status == VerificationStatus.VERIFIED and self.user.is_active
 
     def update_details(self, details: ProviderDetails) -> None:
         """A rejected profile goes back for review once its details change."""

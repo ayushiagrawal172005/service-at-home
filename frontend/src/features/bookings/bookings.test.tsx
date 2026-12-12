@@ -76,12 +76,14 @@ const BOOKING = {
     },
   ],
   actions: ["cancel"],
+  viewer: "customer",
 };
 
 const FOR_PROVIDER = {
   ...BOOKING,
   provider_earning_paise: 44910,
   actions: ["accept", "reject", "cancel"],
+  viewer: "provider",
 };
 
 const PROVIDER = {

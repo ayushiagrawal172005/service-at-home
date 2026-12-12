@@ -11,7 +11,7 @@ import {
   type BookingAction,
   type BookingStatus,
 } from "./hooks";
-import { STATUSES } from "./status";
+import { otherParty, STATUSES } from "./status";
 
 export function StatusBadge({ status }: { status: BookingStatus }) {
   const { label, colours } = STATUSES[status];
@@ -120,78 +120,75 @@ const BUTTON =
   "rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors disabled:opacity-60";
 
 /** A list of bookings, each linking to its page. Providers see the customer and their
- * earning; customers see the provider and what they pay. */
+ * earning, and can answer new requests here; others see who is involved and the total. */
 export function BookingRows({
   bookings,
-  asProvider,
+  emptyText,
 }: {
   bookings: Booking[];
-  asProvider: boolean;
+  emptyText: string;
 }) {
   if (bookings.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
         <Inbox className="mx-auto size-8 text-slate-400" aria-hidden />
         <p className="mt-3 font-medium text-slate-900">No bookings here</p>
-        <p className="mt-1 text-sm text-slate-600">
-          {asProvider
-            ? "Requests from customers will appear here."
-            : "Services you book will appear here."}
-        </p>
+        <p className="mt-1 text-sm text-slate-600">{emptyText}</p>
       </div>
     );
   }
   return (
     <ul className="divide-y divide-slate-200 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
       {bookings.map((booking) => (
-        <li key={booking.id} className="flex flex-wrap items-center gap-4 p-5">
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <Link
-                to={`/bookings/${booking.id}`}
-                className="font-semibold text-slate-900 hover:text-brand-700"
-              >
-                {booking.service_title}
-              </Link>
-              <StatusBadge status={booking.status} />
-            </div>
-            <p className="mt-1 flex items-start gap-1.5 text-sm text-slate-600">
-              <CalendarDays
-                className="mt-0.5 size-4 shrink-0 text-slate-400"
-                aria-hidden
-              />
-              <span>
-                {formatMoment(booking.starts_at)} ·{" "}
-                {asProvider
-                  ? booking.customer_name
-                  : booking.provider.display_name}
-              </span>
-            </p>
-          </div>
-          <p className="text-right text-sm">
-            <span className="block font-semibold text-slate-900">
-              {formatRupees(
-                asProvider
-                  ? (booking.provider_earning_paise ?? 0)
-                  : booking.total_paise,
-              )}
-            </span>
-            <span className="text-slate-500">
-              {asProvider ? "you earn" : "total"}
-            </span>
-          </p>
-          {asProvider && booking.status === "pending" && (
-            <div className="w-full">
-              {/* Saying yes or no is the decision here; the rest is on the booking's page. */}
-              <BookingActions
-                booking={booking}
-                offered={["accept", "reject"]}
-              />
-            </div>
-          )}
-        </li>
+        <BookingRow key={booking.id} booking={booking} />
       ))}
     </ul>
+  );
+}
+
+function BookingRow({ booking }: { booking: Booking }) {
+  const asProvider = booking.viewer === "provider";
+  return (
+    <li className="flex flex-wrap items-center gap-4 p-5">
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to={`/bookings/${booking.id}`}
+            className="font-semibold text-slate-900 hover:text-brand-700"
+          >
+            {booking.service_title}
+          </Link>
+          <StatusBadge status={booking.status} />
+        </div>
+        <p className="mt-1 flex items-start gap-1.5 text-sm text-slate-600">
+          <CalendarDays
+            className="mt-0.5 size-4 shrink-0 text-slate-400"
+            aria-hidden
+          />
+          <span>
+            {formatMoment(booking.starts_at)} · {otherParty(booking)}
+          </span>
+        </p>
+      </div>
+      <p className="text-right text-sm">
+        <span className="block font-semibold text-slate-900">
+          {formatRupees(
+            asProvider
+              ? (booking.provider_earning_paise ?? 0)
+              : booking.total_paise,
+          )}
+        </span>
+        <span className="text-slate-500">
+          {asProvider ? "you earn" : "total"}
+        </span>
+      </p>
+      {asProvider && booking.status === "pending" && (
+        <div className="w-full">
+          {/* Saying yes or no is the decision here; the rest is on the booking's page. */}
+          <BookingActions booking={booking} offered={["accept", "reject"]} />
+        </div>
+      )}
+    </li>
   );
 }
 

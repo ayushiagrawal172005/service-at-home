@@ -1,4 +1,4 @@
-import type { Booking, BookingStatus } from "./hooks";
+import type { Booking, BookingStatus, Party } from "./hooks";
 
 export const STATUSES: Record<
   BookingStatus,
@@ -44,3 +44,22 @@ export function countByStatus(
   for (const { status } of bookings) counts[status] = (counts[status] ?? 0) + 1;
   return counts;
 }
+
+/** The other people in a booking, as the viewer thinks of them. */
+export function otherParty(booking: Booking): string {
+  switch (booking.viewer) {
+    case "customer":
+      return booking.provider.display_name;
+    case "provider":
+      return booking.customer_name;
+    case "admin":
+      return `${booking.customer_name} → ${booking.provider.display_name}`;
+  }
+}
+
+/** Where each person's list of bookings is. */
+export const BOOKING_LISTS: Record<Party, { to: string; label: string }> = {
+  customer: { to: "/bookings", label: "Your bookings" },
+  provider: { to: "/provider/bookings", label: "Bookings with you" },
+  admin: { to: "/admin/bookings", label: "All bookings" },
+};

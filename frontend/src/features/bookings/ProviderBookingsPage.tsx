@@ -82,7 +82,10 @@ function ProviderBookings() {
         ))}
       </dl>
       <StatusFilter chosen={status} onChoose={setStatus} counts={counts} />
-      <BookingRows bookings={shown} asProvider />
+      <BookingRows
+        bookings={shown}
+        emptyText="Requests from customers will appear here."
+      />
     </section>
   );
 }

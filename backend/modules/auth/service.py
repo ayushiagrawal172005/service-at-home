@@ -9,6 +9,7 @@ from backend.modules.users.domain import AccountDetails, LoginId, NewPassword, U
 from backend.modules.users.repository import UserRepository
 
 WRONG_CREDENTIALS = "The email, mobile number or password is incorrect."
+SUSPENDED = "This account is suspended. Please contact support."
 
 
 @dataclass(frozen=True)
@@ -48,12 +49,18 @@ class AuthService:
             self._login_limiter.record_failure(login_id.value)
             raise AuthenticationError(WRONG_CREDENTIALS)
         self._login_limiter.clear(login_id.value)
+        if not user.is_active:  # told only after the right password, so it reveals nothing
+            raise AuthenticationError(SUSPENDED)
         return self._start_session(user)
 
     def authenticate(self, token: str) -> User:
         claims = self._tokens.read(token)
         user = self._users.find_by_id(claims.user_id)
-        if user is None or not user.is_session_current(claims.session_version):
+        if (
+            user is None
+            or not user.is_active
+            or not user.is_session_current(claims.session_version)
+        ):
             raise AuthenticationError(SESSION_ENDED)
         return user
 

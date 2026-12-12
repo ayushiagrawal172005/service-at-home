@@ -28,10 +28,17 @@ def next_week_at(hour: int) -> str:
 class Market:
     """A verified electrician with one fixed-price listing, working 9 to 6 every day."""
 
-    def __init__(self, client: TestClient, admin: dict[str, str], category_id: int) -> None:
+    def __init__(self, client: TestClient, admin: dict[str, str]) -> None:
         self.client = client
+        parent = client.post("/api/admin/categories", json={"name": "Home Repair"}, headers=admin)
+        electricians = client.post(
+            "/api/admin/categories",
+            json={"name": "Electricians", "parent_id": parent.json()["id"]},
+            headers=admin,
+        )
         self.provider, provider_id = new_provider(client, "Ravi Electricals", "9811111111")
-        self.listing_id = create(client, self.provider, fan_installation(category_id))
+        listing = fan_installation(electricians.json()["id"])
+        self.listing_id = create(client, self.provider, listing)
         client.put("/api/providers/availability", json=EVERY_DAY_9_TO_6, headers=self.provider)
         approve(client, admin, provider_id)
 
@@ -60,15 +67,7 @@ class Market:
 
 @pytest.fixture
 def market(client: TestClient, admin_headers: dict[str, str]) -> Market:
-    parent = client.post(
-        "/api/admin/categories", json={"name": "Home Repair"}, headers=admin_headers
-    )
-    child = client.post(
-        "/api/admin/categories",
-        json={"name": "Electricians", "parent_id": parent.json()["id"]},
-        headers=admin_headers,
-    )
-    return Market(client, admin_headers, child.json()["id"])
+    return Market(client, admin_headers)
 
 
 def test_a_customer_books_and_the_provider_carries_it_out(market: Market) -> None:

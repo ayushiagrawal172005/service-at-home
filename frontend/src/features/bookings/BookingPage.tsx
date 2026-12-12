@@ -7,7 +7,7 @@ import { formatRupees } from "../../lib/money";
 import { PriceBreakdown } from "../listings/PriceBreakdown";
 import { BookingActions, StatusBadge } from "./BookingParts";
 import { useBooking, type Booking } from "./hooks";
-import { STATUSES } from "./status";
+import { BOOKING_LISTS, otherParty, STATUSES } from "./status";
 
 /** What the booking form passes on, to thank the customer. */
 export interface BookingRedirect {
@@ -28,17 +28,16 @@ export function BookingPage() {
     );
   }
 
-  // Only the provider and administrators are shown the provider's earning.
-  const asProvider = booking.provider_earning_paise !== null;
+  const list = BOOKING_LISTS[booking.viewer];
   return (
     <div className="flex-1 bg-slate-50">
       <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-12">
         <Link
-          to={asProvider ? "/provider/bookings" : "/bookings"}
+          to={list.to}
           className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900"
         >
           <ChevronLeft className="size-4" aria-hidden />
-          {asProvider ? "Bookings with you" : "Your bookings"}
+          {list.label}
         </Link>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
@@ -47,10 +46,7 @@ export function BookingPage() {
           <StatusBadge status={booking.status} />
         </div>
         <p className="mt-1 text-sm text-slate-600">
-          Booking #{booking.id} ·{" "}
-          {asProvider
-            ? `for ${booking.customer_name}`
-            : `with ${booking.provider.display_name}`}
+          Booking #{booking.id} · {otherParty(booking)}
         </p>
         {redirect?.justRequested && (
           <div className="mt-6">
@@ -91,9 +87,13 @@ export function BookingPage() {
             >
               The price agreed when the booking was made.
             </PriceBreakdown>
-            {asProvider && (
+            {booking.provider_earning_paise !== null && (
               <p className="mt-4 flex justify-between rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800">
-                <span>You earn</span>
+                <span>
+                  {booking.viewer === "provider"
+                    ? "You earn"
+                    : "Provider earns"}
+                </span>
                 <span>{formatRupees(booking.provider_earning_paise ?? 0)}</span>
               </p>
             )}

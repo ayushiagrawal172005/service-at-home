@@ -17,6 +17,7 @@ from backend.core.errors import (
     TooManyAttemptsError,
 )
 from backend.core.security import PasswordHasher, TokenService
+from backend.modules.admin import router as admin
 from backend.modules.auth import router as auth
 from backend.modules.auth.dependencies import BrowserSession
 from backend.modules.auth.rate_limiter import LoginRateLimiter
@@ -56,6 +57,7 @@ def create_app(settings: Settings) -> FastAPI:
     app.include_router(listings.router)
     app.include_router(pricing.router)
     app.include_router(bookings.router)
+    app.include_router(admin.router)
     return app
 
 

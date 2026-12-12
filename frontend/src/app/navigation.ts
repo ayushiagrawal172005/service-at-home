@@ -5,10 +5,13 @@ import {
   CalendarClock,
   ClipboardList,
   KeyRound,
+  LayoutDashboard,
   LayoutGrid,
   MapPin,
+  ScrollText,
   ShieldCheck,
   UserRound,
+  UsersRound,
   type LucideIcon,
 } from "lucide-react";
 
@@ -37,8 +40,12 @@ export const PROVIDER_PAGES: NavPage[] = [
 ];
 
 export const ADMIN_PAGES: NavPage[] = [
+  { to: "/admin/dashboard", label: "Dashboard", Icon: LayoutDashboard },
+  { to: "/admin/users", label: "Users", Icon: UsersRound },
+  { to: "/admin/bookings", label: "Bookings", Icon: CalendarCheck },
   { to: "/admin/providers", label: "Provider verification", Icon: BadgeCheck },
   { to: "/admin/categories", label: "Service categories", Icon: LayoutGrid },
+  { to: "/admin/audit-log", label: "Audit log", Icon: ScrollText },
 ];
 
 /** Links in the header's account menu to the other areas. */

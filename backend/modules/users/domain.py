@@ -4,7 +4,7 @@ import re
 from dataclasses import dataclass
 from enum import StrEnum
 
-from backend.core.errors import InvalidInputError, NotFoundError
+from backend.core.errors import ConflictError, InvalidInputError, NotFoundError
 from backend.core.text import clean_text
 
 EMAIL_PATTERN = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
@@ -163,6 +163,7 @@ class User:
         self.city = details.city
         self.password_hash = password_hash
         self.is_admin = False
+        self.is_active = True
         self.session_version = 1
         self.addresses: list[Address] = []
 
@@ -196,6 +197,18 @@ class User:
 
     def grant_admin(self) -> None:
         self.is_admin = True
+
+    def suspend(self) -> None:
+        """Logs the person out everywhere and keeps them out until an admin activates them."""
+        if not self.is_active:
+            raise ConflictError("This account is already suspended.")
+        self.is_active = False
+        self.end_all_sessions()
+
+    def activate(self) -> None:
+        if self.is_active:
+            raise ConflictError("This account is already active.")
+        self.is_active = True
 
     def change_password(self, new_password_hash: str) -> None:
         self.password_hash = new_password_hash
