@@ -1,7 +1,12 @@
 import { ChevronDown, LogOut } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { ACCOUNT_PAGES, ADMIN_AREA, PROVIDER_AREA } from "../../app/navigation";
+import {
+  ACCOUNT_PAGES,
+  ADMIN_AREA,
+  MY_BOOKINGS,
+  PROVIDER_AREA,
+} from "../../app/navigation";
 import { useCurrentUser, useLogOut, type User } from "./hooks";
 
 /** The header's account area: log in / sign up, or the logged-in user's menu. */
@@ -74,7 +79,7 @@ function AccountMenu({ user }: { user: User }) {
             <p className="truncate text-sm text-slate-500">{user.email}</p>
           </div>
           <div className="my-1 border-t border-slate-100" />
-          {[ACCOUNT_PAGES, areas].map((group, index) => (
+          {[[MY_BOOKINGS], ACCOUNT_PAGES, areas].map((group, index) => (
             <div key={index}>
               {index > 0 && <div className="my-1 border-t border-slate-100" />}
               {group.map(({ to, label, Icon }) => (

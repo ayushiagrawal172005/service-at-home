@@ -114,16 +114,20 @@ def quote(
         "units": units,
     }
     breakdown = ctx.obj.api.post("/api/bookings/quote", request)
-    table = Table.grid(padding=(0, 3))
-    table.add_column()
-    table.add_column(justify="right")
-    for line in breakdown["lines"]:
-        table.add_row(line["label"], rupees(line["amount_paise"]))
-    table.add_row("[bold]Total[/bold]", f"[bold]{rupees(breakdown['total_paise'])}[/bold]")
-    console.print(table)
+    console.print(price_table(breakdown["lines"], breakdown["total_paise"]))
     console.print(
         f"[dim]{local_time(breakdown['starts_at'])} to {local_time(breakdown['ends_at'])}[/dim]"
     )
+
+
+def price_table(lines: list[dict[str, Any]], total_paise: int) -> Table:
+    table = Table.grid(padding=(0, 3))
+    table.add_column()
+    table.add_column(justify="right")
+    for line in lines:
+        table.add_row(line["label"], rupees(line["amount_paise"]))
+    table.add_row("[bold]Total[/bold]", f"[bold]{rupees(total_paise)}[/bold]")
+    return table
 
 
 def local_time(iso_time: str) -> str:

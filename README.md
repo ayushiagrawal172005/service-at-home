@@ -69,6 +69,9 @@ sah provider listings   # your services; `add-listing`, `edit-listing ID` (--pau
 sah provider hours set  # your working hours per weekday (Indian time) and booking notice; `hours show` to see them
 sah provider block --from "2027-01-10 00:00" --to "2027-01-12 00:00" --reason "Holiday"   # time off; `unblock ID`
 sah availability ID     # when a verified provider works
+sah book ID --start "2026-12-20 10:00"   # request a booking: shows the full price and asks before sending
+sah bookings            # your bookings; --as provider for ones made with you, --status pending to filter
+sah booking show ID     # one booking with its history; then `accept`, `reject`, `start`, `complete` or `cancel ID --reason "why"`
 ```
 
 Administrators run the platform in the web app (account menu → Admin console) or the CLI:

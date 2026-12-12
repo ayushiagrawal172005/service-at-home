@@ -62,3 +62,9 @@ export function durationText(minutes: number): string {
   if (rest) parts.push(`${rest} minutes`);
   return parts.join(" ");
 }
+
+/** Every number of hours or days a customer may book. */
+export function unitChoices(terms: Terms): number[] {
+  const count = terms.max_units - terms.min_units + 1;
+  return Array.from({ length: count }, (_, index) => terms.min_units + index);
+}

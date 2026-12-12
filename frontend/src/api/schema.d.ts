@@ -550,6 +550,68 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/bookings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Bookings
+     * @description Bookings you made, or with `as=provider` the ones customers made with you.
+     *     Latest first.
+     */
+    get: operations["list_bookings_api_bookings_get"];
+    put?: never;
+    /**
+     * Request Booking
+     * @description Ask a provider for a service at a time. The booking stays pending until they accept.
+     */
+    post: operations["request_booking_api_bookings_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/bookings/{booking_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Booking */
+    get: operations["read_booking_api_bookings__booking_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/bookings/{booking_id}/{action}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Move Booking
+     * @description Accept, reject, start, complete or cancel a booking, with an optional reason.
+     */
+    put: operations["move_booking_api_bookings__booking_id___action__put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -564,6 +626,19 @@ export interface components {
        * @constant
        */
       token_type: "bearer";
+    };
+    /**
+     * Action
+     * @enum {string}
+     */
+    Action: "accept" | "reject" | "start" | "complete" | "cancel";
+    /** ActionRequest */
+    ActionRequest: {
+      /**
+       * Reason
+       * @default
+       */
+      reason: string;
     };
     /** AddressRequest */
     AddressRequest: {
@@ -707,6 +782,98 @@ export interface components {
        * Format: date-time
        */
       ends_at: string;
+    };
+    /** BookingEventView */
+    BookingEventView: {
+      from_status: components["schemas"]["BookingStatus"] | null;
+      to_status: components["schemas"]["BookingStatus"];
+      party: components["schemas"]["Party"];
+      /** Note */
+      note: string;
+      /**
+       * At
+       * Format: date-time
+       */
+      at: string;
+    };
+    /** BookingRequest */
+    BookingRequest: {
+      /** Listing Id */
+      listing_id: number;
+      /**
+       * Starts At
+       * Format: date-time
+       */
+      starts_at: string;
+      /**
+       * Units
+       * @default 1
+       */
+      units: number;
+      /** Address Id */
+      address_id: number;
+      /**
+       * Notes
+       * @default
+       */
+      notes: string;
+    };
+    /**
+     * BookingStatus
+     * @enum {string}
+     */
+    BookingStatus:
+      | "pending"
+      | "accepted"
+      | "rejected"
+      | "in_progress"
+      | "completed"
+      | "cancelled";
+    /**
+     * BookingView
+     * @description A booking as one person sees it. Only the provider and administrators see the
+     *     provider's earning; `actions` are what this person can do now.
+     */
+    BookingView: {
+      /** Id */
+      id: number;
+      status: components["schemas"]["BookingStatus"];
+      /** Listing Id */
+      listing_id: number;
+      /** Service Title */
+      service_title: string;
+      pricing_model: components["schemas"]["PricingModel"];
+      /**
+       * Starts At
+       * Format: date-time
+       */
+      starts_at: string;
+      /**
+       * Ends At
+       * Format: date-time
+       */
+      ends_at: string;
+      /** Units */
+      units: number;
+      /** Unit Price Paise */
+      unit_price_paise: number;
+      /** Price Lines */
+      price_lines: components["schemas"]["PriceLineView"][];
+      /** Total Paise */
+      total_paise: number;
+      /** Provider Earning Paise */
+      provider_earning_paise: number | null;
+      /** Address Text */
+      address_text: string;
+      /** Notes */
+      notes: string;
+      /** Customer Name */
+      customer_name: string;
+      provider: components["schemas"]["ProviderSummary"];
+      /** Events */
+      events: components["schemas"]["BookingEventView"][];
+      /** Actions */
+      actions: components["schemas"]["Action"][];
     };
     /** CategorySummary */
     CategorySummary: {
@@ -959,6 +1126,12 @@ export interface components {
       /** Verification Note */
       verification_note: string;
     };
+    /**
+     * Party
+     * @description Who someone is to a booking.
+     * @enum {string}
+     */
+    Party: "customer" | "provider" | "admin";
     /** PriceLineView */
     PriceLineView: {
       /** Label */
@@ -1088,6 +1261,12 @@ export interface components {
       /** Pages */
       pages: number;
     };
+    /**
+     * Side
+     * @description Which of your bookings to list: the ones you made, or the ones made with you.
+     * @enum {string}
+     */
+    Side: "customer" | "provider";
     /** SignUpRequest */
     SignUpRequest: {
       /** Full Name */
@@ -2151,6 +2330,138 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["QuoteView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_bookings_api_bookings_get: {
+    parameters: {
+      query?: {
+        as?: components["schemas"]["Side"];
+        status?: components["schemas"]["BookingStatus"] | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BookingView"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  request_booking_api_bookings_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BookingRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BookingView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  read_booking_api_bookings__booking_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        booking_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BookingView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  move_booking_api_bookings__booking_id___action__put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        booking_id: number;
+        action: components["schemas"]["Action"];
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        "application/json": components["schemas"]["ActionRequest"] | null;
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BookingView"];
         };
       };
       /** @description Validation Error */
