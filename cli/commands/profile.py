@@ -6,7 +6,7 @@ import typer
 from rich.table import Table
 
 from cli.commands.auth import require_login, whoami
-from cli.output import console, print_success
+from cli.output import JSON_OPTION, console, print_json, print_success
 
 profile_app = typer.Typer(help="View or update your personal details.", no_args_is_help=True)
 address_app = typer.Typer(help="Manage the addresses you book services at.", no_args_is_help=True)
@@ -32,10 +32,13 @@ def update_profile(
 
 
 @address_app.command("list")
-def list_addresses(ctx: typer.Context) -> None:
+def list_addresses(ctx: typer.Context, as_json: bool = JSON_OPTION) -> None:
     """Show your saved addresses."""
     require_login(ctx)
     addresses = ctx.obj.api.get("/api/users/addresses")
+    if as_json:
+        print_json(addresses)
+        return
     if not addresses:
         console.print("You have no saved addresses yet. Add one with: [bold]sah address add[/bold]")
         return

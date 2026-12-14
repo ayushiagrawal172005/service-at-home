@@ -3,7 +3,7 @@
 from sqlalchemy import Column, Enum, ForeignKey, Integer, String, Table
 from sqlalchemy.orm import relationship
 
-from backend.core.database import UtcDateTime, mapper_registry
+from backend.core.database import UtcDateTime, mapper_registry, timestamp_columns
 from backend.modules.admin.domain import AuditAction, AuditEntry
 from backend.modules.users.domain import User
 
@@ -26,6 +26,7 @@ audit_entries_table = Table(
     Column("target_id", Integer, nullable=False),
     Column("details", String(400), nullable=False),
     Column("at", UtcDateTime, nullable=False, index=True),
+    *timestamp_columns(),
 )
 
 mapper_registry.map_imperatively(

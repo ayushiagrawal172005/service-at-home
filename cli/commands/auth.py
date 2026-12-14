@@ -5,7 +5,7 @@ from typing import Any
 import typer
 from rich.table import Table
 
-from cli.output import console, print_error, print_success, print_warning
+from cli.output import JSON_OPTION, console, print_error, print_json, print_success, print_warning
 
 PASSWORD_HELP = "At least 8 characters, including a letter and a number."
 
@@ -50,10 +50,13 @@ def logout(ctx: typer.Context) -> None:
     print_success("Logged out on all your devices")
 
 
-def whoami(ctx: typer.Context) -> None:
+def whoami(ctx: typer.Context, as_json: bool = JSON_OPTION) -> None:
     """Show the account you are logged in with."""
     require_login(ctx)
     user = ctx.obj.api.get("/api/auth/me")
+    if as_json:
+        print_json(user)
+        return
     console.print(_account_table(user))
 
 

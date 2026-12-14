@@ -1,10 +1,12 @@
-from collections.abc import Callable
+import os
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
 import httpx
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, text
 from typer.testing import CliRunner, Result
 
 from backend.core.config import Settings
@@ -28,18 +30,26 @@ NEW_ACCOUNT = {
 WEB_HEADERS = {"X-CSRF-Protection": "1"}
 SIGN_UP_ANSWERS = "Ayesha Khan\nayesha@example.com\n9876543210\nJaipur\nStrongPass1\nStrongPass1\n"
 
+# A PostgreSQL URL runs the suite on PostgreSQL; each test then starts from an empty schema.
+TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL")
+
 
 @pytest.fixture
 def settings(tmp_path: Path) -> Settings:
-    database_url = f"sqlite:///{(tmp_path / 'test.db').as_posix()}"
+    if TEST_DATABASE_URL:
+        empty_schema(TEST_DATABASE_URL)
+        database_url = TEST_DATABASE_URL
+    else:
+        database_url = f"sqlite:///{(tmp_path / 'test.db').as_posix()}"
     return Settings(database_url=database_url, password_hash_rounds=4)  # fast hashing in tests
 
 
 @pytest.fixture
-def client(settings: Settings) -> TestClient:
+def client(settings: Settings) -> Iterator[TestClient]:
     app = create_app(settings)
     app.state.database.migrate()
-    return TestClient(app)
+    yield TestClient(app)
+    app.state.database.close()
 
 
 @pytest.fixture
@@ -69,6 +79,14 @@ def admin_headers(client: TestClient) -> dict[str, str]:
         admin.grant_admin()
     client.cookies.clear()
     return as_bearer(bearer_token(client, "admin@example.com", "StrongPass1"))
+
+
+def empty_schema(database_url: str) -> None:
+    engine = create_engine(database_url)
+    with engine.begin() as connection:
+        connection.execute(text("DROP SCHEMA public CASCADE"))
+        connection.execute(text("CREATE SCHEMA public"))
+    engine.dispose()
 
 
 def sign_up(client: TestClient, **changes: str) -> httpx.Response:

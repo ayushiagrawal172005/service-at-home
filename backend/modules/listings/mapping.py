@@ -3,7 +3,7 @@
 from sqlalchemy import Boolean, Column, Enum, ForeignKey, Integer, String, Table
 from sqlalchemy.orm import relationship
 
-from backend.core.database import mapper_registry
+from backend.core.database import mapper_registry, timestamp_columns
 from backend.modules.categories.domain import Category
 from backend.modules.listings.domain import Listing
 from backend.modules.pricing.strategies import PricingModel
@@ -33,6 +33,7 @@ listings_table = Table(
     Column("duration_minutes", Integer, nullable=True),
     Column("city", String(60), nullable=False, index=True),
     Column("is_active", Boolean, nullable=False),
+    *timestamp_columns(),
 )
 
 mapper_registry.map_imperatively(

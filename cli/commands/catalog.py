@@ -7,15 +7,18 @@ import typer
 from rich.table import Table
 from rich.tree import Tree
 
-from cli.output import console
+from cli.output import JSON_OPTION, console, print_json
 
 UNIT_NAMES = {"hourly": ("hour", "hours"), "daily": ("day", "days")}
 SORT_HELP = "recommended, price_low, price_high, experience or newest."
 
 
-def categories(ctx: typer.Context) -> None:
+def categories(ctx: typer.Context, as_json: bool = JSON_OPTION) -> None:
     """Show the service categories (no login needed)."""
     catalogue = ctx.obj.api.get("/api/categories")
+    if as_json:
+        print_json(catalogue)
+        return
     if not catalogue:
         console.print("There are no service categories yet.")
         return
@@ -39,6 +42,7 @@ def search(
     pricing: str = typer.Option("", "--type", help="hourly, daily or fixed."),
     sort: str = typer.Option("recommended", help=SORT_HELP),
     page: int = typer.Option(1),
+    as_json: bool = JSON_OPTION,
 ) -> None:
     """Find services you can book (no login needed)."""
     filters = {
@@ -52,6 +56,9 @@ def search(
         "page": page,
     }
     results = ctx.obj.api.get("/api/services", filters)
+    if as_json:
+        print_json(results)
+        return
     if not results["items"]:
         console.print("No services match your search.")
         return
@@ -73,10 +80,15 @@ def search(
 
 
 def show(
-    ctx: typer.Context, listing_id: int = typer.Argument(..., help="ID from `sah search`.")
+    ctx: typer.Context,
+    listing_id: int = typer.Argument(..., help="ID from `sah search`."),
+    as_json: bool = JSON_OPTION,
 ) -> None:
     """Everything about one service (no login needed)."""
     listing = ctx.obj.api.get(f"/api/services/{listing_id}")
+    if as_json:
+        print_json(listing)
+        return
     provider = listing["provider"]
     table = Table.grid(padding=(0, 2))
     table.add_column(style="dim")
@@ -106,6 +118,7 @@ def quote(
         ..., formats=["%Y-%m-%d %H:%M"], help='Your local time, such as "2026-12-20 10:00".'
     ),
     units: int = typer.Option(1, help="Hours or days to book; a fixed-price job is 1."),
+    as_json: bool = JSON_OPTION,
 ) -> None:
     """The full price of a booking, without booking (no login needed)."""
     request = {
@@ -114,6 +127,9 @@ def quote(
         "units": units,
     }
     breakdown = ctx.obj.api.post("/api/bookings/quote", request)
+    if as_json:
+        print_json(breakdown)
+        return
     console.print(price_table(breakdown["lines"], breakdown["total_paise"]))
     console.print(
         f"[dim]{local_time(breakdown['starts_at'])} to {local_time(breakdown['ends_at'])}[/dim]"

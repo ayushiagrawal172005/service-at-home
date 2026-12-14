@@ -8,7 +8,7 @@ from rich.table import Table
 from cli.api_client import ApiError
 from cli.commands.auth import require_login
 from cli.commands.catalog import UNIT_NAMES, paise, price_label
-from cli.output import console, print_success, print_warning
+from cli.output import JSON_OPTION, console, print_json, print_success, print_warning
 
 OWN_PROFILE = "/api/providers/profile"
 STATUS_TEXT = {
@@ -44,10 +44,13 @@ def setup(
 
 
 @provider_app.command("me")
-def show_own_profile(ctx: typer.Context) -> None:
+def show_own_profile(ctx: typer.Context, as_json: bool = JSON_OPTION) -> None:
     """Your provider profile and where its verification stands."""
     require_login(ctx)
     provider = ctx.obj.api.get("/api/providers/me")
+    if as_json:
+        print_json(provider)
+        return
     table = _details(provider)
     table.add_row("Status", STATUS_TEXT[provider["status"]])
     if provider["verification_note"]:
@@ -83,13 +86,18 @@ def update_own_profile(
 
 @provider_app.command("view")
 def view_provider(
-    ctx: typer.Context, provider_id: int = typer.Argument(..., help="The provider's ID.")
+    ctx: typer.Context,
+    provider_id: int = typer.Argument(..., help="The provider's ID."),
+    as_json: bool = JSON_OPTION,
 ) -> None:
     """A verified provider's public profile and services (no login needed)."""
     provider = ctx.obj.api.get(f"/api/providers/{provider_id}")
+    services = ctx.obj.api.get("/api/services", {"provider_id": provider_id})["items"]
+    if as_json:
+        print_json(provider | {"services": services})
+        return
     table = _details(provider)
     table.add_row("Verified since", provider["verified_on"])
-    services = ctx.obj.api.get("/api/services", {"provider_id": provider_id})["items"]
     offers = [
         f"{service['title']} — {price_label(service)}  [dim](sah show {service['id']})[/dim]"
         for service in services
@@ -99,10 +107,13 @@ def view_provider(
 
 
 @provider_app.command("listings")
-def list_own_listings(ctx: typer.Context) -> None:
+def list_own_listings(ctx: typer.Context, as_json: bool = JSON_OPTION) -> None:
     """Your services, and whether customers can see them."""
     require_login(ctx)
     listings = ctx.obj.api.get("/api/services/mine")
+    if as_json:
+        print_json(listings)
+        return
     if not listings:
         console.print(
             "You have no services yet. Add one with: [bold]sah provider add-listing[/bold]"

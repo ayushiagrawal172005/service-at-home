@@ -9,7 +9,7 @@ from rich.table import Table
 
 from cli.commands.auth import require_login
 from cli.commands.catalog import local_time, price_table, rupees
-from cli.output import console, print_success, print_warning
+from cli.output import JSON_OPTION, console, print_json, print_success, print_warning
 
 STATUS_STYLES = {
     "pending": "yellow",
@@ -83,10 +83,14 @@ def bookings(
     status: str = typer.Option(
         "", help="pending, accepted, in_progress, completed, rejected or cancelled."
     ),
+    as_json: bool = JSON_OPTION,
 ) -> None:
     """Your bookings, latest first."""
     require_login(ctx)
     found = ctx.obj.api.get("/api/bookings", {"as": side, "status": status or None})
+    if as_json:
+        print_json(found)
+        return
     if not found:
         console.print("No bookings yet." if not status else f"No {_status_text(status)} bookings.")
         return
@@ -111,11 +115,17 @@ def bookings(
 
 @booking_app.command("show")
 def show_booking(
-    ctx: typer.Context, booking_id: int = typer.Argument(..., help="ID from `sah bookings`.")
+    ctx: typer.Context,
+    booking_id: int = typer.Argument(..., help="ID from `sah bookings`."),
+    as_json: bool = JSON_OPTION,
 ) -> None:
     """Everything about one booking, with its history."""
     require_login(ctx)
-    _print_booking(ctx.obj.api.get(f"/api/bookings/{booking_id}"))
+    booking = ctx.obj.api.get(f"/api/bookings/{booking_id}")
+    if as_json:
+        print_json(booking)
+        return
+    _print_booking(booking)
 
 
 def _action_command(action: str) -> Callable[..., None]:

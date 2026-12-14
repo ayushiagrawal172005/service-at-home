@@ -9,7 +9,7 @@ from rich.table import Table
 
 from cli.commands.auth import require_login
 from cli.commands.catalog import local_time
-from cli.output import console, print_success, print_warning
+from cli.output import JSON_OPTION, console, print_json, print_success, print_warning
 
 OWN_AVAILABILITY = "/api/providers/availability"
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
@@ -21,10 +21,14 @@ hours_app = typer.Typer(
 
 
 @hours_app.command("show")
-def show_hours(ctx: typer.Context) -> None:
+def show_hours(ctx: typer.Context, as_json: bool = JSON_OPTION) -> None:
     """Your working hours, booking policy and the times you have blocked."""
     require_login(ctx)
-    _print_availability(ctx.obj.api.get(OWN_AVAILABILITY), is_own=True)
+    own = ctx.obj.api.get(OWN_AVAILABILITY)
+    if as_json:
+        print_json(own)
+        return
+    _print_availability(own, is_own=True)
 
 
 @hours_app.command("set")
@@ -85,10 +89,16 @@ def unblock_time(
 
 
 def availability(
-    ctx: typer.Context, provider_id: int = typer.Argument(..., help="ID from `sah show`.")
+    ctx: typer.Context,
+    provider_id: int = typer.Argument(..., help="ID from `sah show`."),
+    as_json: bool = JSON_OPTION,
 ) -> None:
     """When a provider works (no login needed)."""
-    _print_availability(ctx.obj.api.get(f"/api/providers/{provider_id}/availability"))
+    hours = ctx.obj.api.get(f"/api/providers/{provider_id}/availability")
+    if as_json:
+        print_json(hours)
+        return
+    _print_availability(hours)
 
 
 def _ask_day(weekday: int, name: str, current: str) -> list[dict[str, Any]]:

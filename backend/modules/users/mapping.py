@@ -3,7 +3,7 @@
 from sqlalchemy import Boolean, Column, ForeignKey, Integer, String, Table
 from sqlalchemy.orm import relationship
 
-from backend.core.database import mapper_registry
+from backend.core.database import mapper_registry, timestamp_columns
 from backend.modules.users.domain import Address, User
 
 users_table = Table(
@@ -18,6 +18,7 @@ users_table = Table(
     Column("is_admin", Boolean, nullable=False),
     Column("is_active", Boolean, nullable=False),
     Column("session_version", Integer, nullable=False),
+    *timestamp_columns(),
 )
 
 addresses_table = Table(
@@ -31,6 +32,7 @@ addresses_table = Table(
     Column("city", String(60), nullable=False),
     Column("state", String(50), nullable=False),
     Column("pincode", String(6), nullable=False),
+    *timestamp_columns(),
 )
 
 mapper_registry.map_imperatively(Address, addresses_table)

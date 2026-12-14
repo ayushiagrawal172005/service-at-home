@@ -5,7 +5,7 @@ from enum import StrEnum
 from sqlalchemy import JSON, Column, Enum, ForeignKey, Integer, String, Table
 from sqlalchemy.orm import relationship
 
-from backend.core.database import UtcDateTime, mapper_registry
+from backend.core.database import UtcDateTime, mapper_registry, timestamp_columns
 from backend.modules.bookings.domain import Booking, BookingEvent, BookingStatus, Party
 from backend.modules.listings.domain import Listing
 from backend.modules.pricing.strategies import PricingModel
@@ -43,6 +43,7 @@ bookings_table = Table(
     Column("provider_earning_paise", Integer, nullable=False),
     Column("address_text", String(300), nullable=False),
     Column("notes", String(500), nullable=False),
+    *timestamp_columns(),
 )
 
 booking_events_table = Table(
@@ -56,6 +57,7 @@ booking_events_table = Table(
     Column("party", stored_as_text(Party), nullable=False),
     Column("note", String(300), nullable=False),
     Column("at", UtcDateTime, nullable=False),
+    *timestamp_columns(),
 )
 
 mapper_registry.map_imperatively(BookingEvent, booking_events_table)

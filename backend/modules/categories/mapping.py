@@ -3,7 +3,7 @@
 from sqlalchemy import Boolean, Column, ForeignKey, Integer, String, Table
 from sqlalchemy.orm import relationship
 
-from backend.core.database import mapper_registry
+from backend.core.database import mapper_registry, timestamp_columns
 from backend.modules.categories.domain import Category
 
 categories_table = Table(
@@ -17,6 +17,7 @@ categories_table = Table(
     Column("is_active", Boolean, nullable=False),
     Column("commission_bps", Integer, nullable=True),
     Column("sort_order", Integer, nullable=False),
+    *timestamp_columns(),
 )
 
 SORTING = (categories_table.c.sort_order, categories_table.c.name)

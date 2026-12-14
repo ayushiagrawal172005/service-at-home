@@ -3,7 +3,7 @@
 from sqlalchemy import Column, ForeignKey, Integer, String, Table, Time
 from sqlalchemy.orm import relationship
 
-from backend.core.database import UtcDateTime, mapper_registry
+from backend.core.database import UtcDateTime, mapper_registry, timestamp_columns
 from backend.modules.availability.domain import BlockedPeriod, WeeklySchedule, WorkingHours
 
 weekly_schedules_table = Table(
@@ -13,6 +13,7 @@ weekly_schedules_table = Table(
     Column("provider_id", ForeignKey("provider_profiles.id"), nullable=False, unique=True),
     Column("min_notice_hours", Integer, nullable=False),
     Column("max_advance_days", Integer, nullable=False),
+    *timestamp_columns(),
 )
 
 weekly_hours_table = Table(
@@ -23,6 +24,7 @@ weekly_hours_table = Table(
     Column("weekday", Integer, nullable=False),
     Column("starts", Time, nullable=False),  # Indian time
     Column("ends", Time, nullable=False),
+    *timestamp_columns(),
 )
 
 blocked_periods_table = Table(
@@ -33,6 +35,7 @@ blocked_periods_table = Table(
     Column("starts_at", UtcDateTime, nullable=False),
     Column("ends_at", UtcDateTime, nullable=False),
     Column("reason", String(100), nullable=False),
+    *timestamp_columns(),
 )
 
 mapper_registry.map_imperatively(WorkingHours, weekly_hours_table)

@@ -1,5 +1,6 @@
 """Booking commands, run against the real API on a temporary database."""
 
+import json
 from datetime import datetime, time, timedelta
 
 import pytest
@@ -63,6 +64,19 @@ def test_a_customer_books_and_the_provider_accepts(customer: RunCli) -> None:
     assert "Booking 1 is now accepted." in accepted.output
     assert "Accepted by the provider" in details
     assert "sah booking start 1" in details
+
+
+def test_bookings_print_json_for_scripts(customer: RunCli) -> None:
+    customer("address", "add", *HOME)
+    customer("book", "1", "--start", next_week_at_ten(), answers="\ny\n")
+
+    mine = json.loads(customer("bookings", "--json").output)
+    booking = json.loads(customer("booking", "show", "1", "--json").output)
+
+    assert [found["id"] for found in mine] == [1]
+    assert booking["status"] == "pending"
+    assert booking["total_paise"] == 49900
+    assert booking["actions"] == ["cancel"]
 
 
 def test_nothing_is_booked_unless_the_customer_confirms(customer: RunCli) -> None:

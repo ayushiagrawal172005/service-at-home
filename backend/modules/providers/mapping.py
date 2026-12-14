@@ -3,7 +3,7 @@
 from sqlalchemy import Column, Date, Enum, ForeignKey, Integer, String, Table
 from sqlalchemy.orm import relationship
 
-from backend.core.database import mapper_registry
+from backend.core.database import mapper_registry, timestamp_columns
 from backend.modules.providers.domain import ProviderProfile, VerificationStatus
 from backend.modules.users.domain import User
 
@@ -30,6 +30,7 @@ provider_profiles_table = Table(
     ),
     Column("verification_note", String(500), nullable=False),
     Column("verified_on", Date, nullable=True),
+    *timestamp_columns(),
 )
 
 mapper_registry.map_imperatively(

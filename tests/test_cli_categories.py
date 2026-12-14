@@ -1,5 +1,7 @@
 """Category commands, run against the real API on a temporary database."""
 
+import json
+
 import pytest
 
 from cli.api_client import ApiError
@@ -26,6 +28,17 @@ def test_admin_builds_the_catalogue_that_everyone_browses(as_admin: RunCli) -> N
     assert "Category added: Electricians (ID 2)" in added.output
     assert "Home Maintenance & Repair #1" in tree
     assert "Electricians #2" in tree
+
+
+def test_categories_print_json_for_scripts(as_admin: RunCli) -> None:
+    empty = json.loads(as_admin("categories", "--json").output)
+    as_admin("admin", "category", "add", "--name", "Spa")
+
+    catalogue = json.loads(as_admin("categories", "--json").output)
+
+    assert empty == []
+    assert catalogue[0]["name"] == "Spa"
+    assert catalogue[0]["subcategories"] == []
 
 
 def test_admin_edits_only_what_is_given(as_admin: RunCli) -> None:

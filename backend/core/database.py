@@ -8,7 +8,7 @@ from typing import Annotated
 from alembic import command
 from alembic.config import Config
 from fastapi import Depends, Request
-from sqlalchemy import DateTime, Dialect, TypeDecorator, create_engine, text
+from sqlalchemy import Column, DateTime, Dialect, TypeDecorator, create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, registry, sessionmaker
 
@@ -31,6 +31,18 @@ class UtcDateTime(TypeDecorator[datetime]):
 
     def process_result_value(self, value: datetime | None, dialect: Dialect) -> datetime | None:
         return None if value is None else value.replace(tzinfo=UTC)
+
+
+def _now() -> datetime:
+    return datetime.now(UTC)
+
+
+def timestamp_columns() -> tuple[Column[datetime], Column[datetime]]:
+    """When a row was added and last changed, kept up to date on every save."""
+    return (
+        Column("created_at", UtcDateTime, nullable=False, default=_now),
+        Column("updated_at", UtcDateTime, nullable=False, default=_now, onupdate=_now),
+    )
 
 
 class Database:
@@ -61,6 +73,10 @@ class Database:
     def transaction(self) -> AbstractContextManager[Session]:
         """A session that commits when the block succeeds and rolls back when it fails."""
         return self._sessions.begin()
+
+    def close(self) -> None:
+        """Closes every pooled connection."""
+        self._engine.dispose()
 
 
 def get_database(request: Request) -> Database:

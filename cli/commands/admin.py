@@ -9,7 +9,7 @@ from cli.api_client import ApiError
 from cli.commands.auth import require_login
 from cli.commands.bookings import status_label
 from cli.commands.catalog import local_time, rupees
-from cli.output import console, print_success
+from cli.output import JSON_OPTION, console, print_json, print_success
 
 ADMIN_CATEGORIES = "/api/admin/categories"
 ADMIN_PROVIDERS = "/api/admin/providers"
@@ -35,10 +35,14 @@ admin_app.add_typer(category_app, name="category")
 def list_providers(
     ctx: typer.Context,
     status: str = typer.Option("pending", help="pending, verified, rejected, suspended or all."),
+    as_json: bool = JSON_OPTION,
 ) -> None:
     """Providers to review, oldest first, with their contact details."""
     require_login(ctx)
     providers = ctx.obj.api.get(ADMIN_PROVIDERS, {"status": "" if status == "all" else status})
+    if as_json:
+        print_json(providers)
+        return
     if not providers:
         console.print("No providers found." if status == "all" else f"No {status} providers.")
         return
@@ -77,10 +81,13 @@ def verify_provider(
 
 
 @admin_app.command("dashboard")
-def dashboard(ctx: typer.Context) -> None:
+def dashboard(ctx: typer.Context, as_json: bool = JSON_OPTION) -> None:
     """Platform figures: accounts, providers, services, bookings and money."""
     require_login(ctx)
     figures = ctx.obj.api.get("/api/admin/dashboard")
+    if as_json:
+        print_json(figures)
+        return
     table = Table.grid(padding=(0, 3))
     table.add_column(style="dim")
     table.add_column(justify="right")
@@ -101,10 +108,14 @@ def list_users(
     ctx: typer.Context,
     search: str = typer.Option("", "--search", "-q", help="Part of a name, email or mobile."),
     role: str = typer.Option("", help="provider or admin; everyone when left out."),
+    as_json: bool = JSON_OPTION,
 ) -> None:
     """Find accounts, newest first (up to 50)."""
     require_login(ctx)
     accounts = ctx.obj.api.get(ADMIN_USERS, {"q": search, "role": role or None})
+    if as_json:
+        print_json(accounts)
+        return
     if not accounts:
         console.print("No accounts match.")
         return
@@ -153,10 +164,14 @@ def list_bookings(
     status: str = typer.Option(
         "", help="pending, accepted, in_progress, completed, rejected or cancelled."
     ),
+    as_json: bool = JSON_OPTION,
 ) -> None:
     """Every booking on the platform, latest first."""
     require_login(ctx)
     found = ctx.obj.api.get("/api/admin/bookings", {"status": status or None})
+    if as_json:
+        print_json(found)
+        return
     if not found:
         console.print("No bookings found.")
         return
@@ -175,10 +190,13 @@ def list_bookings(
 
 
 @admin_app.command("audit-log")
-def audit_log(ctx: typer.Context) -> None:
+def audit_log(ctx: typer.Context, as_json: bool = JSON_OPTION) -> None:
     """The latest 100 admin actions, newest first."""
     require_login(ctx)
     entries = ctx.obj.api.get("/api/admin/audit-log")
+    if as_json:
+        print_json(entries)
+        return
     if not entries:
         console.print("No admin actions yet.")
         return
@@ -194,11 +212,15 @@ def audit_log(ctx: typer.Context) -> None:
 
 
 @category_app.command("list")
-def list_categories(ctx: typer.Context) -> None:
+def list_categories(ctx: typer.Context, as_json: bool = JSON_OPTION) -> None:
     """Show every category, including disabled ones."""
     require_login(ctx)
+    catalogue = ctx.obj.api.get(ADMIN_CATEGORIES)
+    if as_json:
+        print_json(catalogue)
+        return
     table = Table("ID", "Name", "Status", "Commission", "Order", header_style="bold", box=None)
-    for category in ctx.obj.api.get(ADMIN_CATEGORIES):
+    for category in catalogue:
         table.add_row(*_row(category, indent=""))
         for subcategory in category["subcategories"]:
             table.add_row(*_row(subcategory, indent="  └ "))
